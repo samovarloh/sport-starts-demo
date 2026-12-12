@@ -216,37 +216,6 @@ img, svg { vertical-align: middle; }
   position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center; min-height: 56px; padding-inline: var(--space-4); border-bottom: 1px solid #cfe2dfab;
 }
-.mobile-tabs { position: fixed; z-index: 25; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); width: min(calc(100% - 24px), calc(var(--shell) - 24px)); }
-.dock {
-  --dock-inset: 5px;
-  --glass-rest: rgb(245 251 250 / 77%);
-  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: var(--dock-inset); border-radius: 28px;
-}
-.nav-indicator {
-  --tab: var(--selected-tab);
-  position: absolute; inset: var(--dock-inset) auto var(--dock-inset) var(--dock-inset);
-  width: calc((100% - 2 * var(--dock-inset)) / 3);
-  transform: translateX(calc(var(--tab) * 100%)); pointer-events: none;
-  transition: transform 360ms cubic-bezier(.22,.86,.27,1.08);
-}
-.nav-indicator > span {
-  display: block; height: 100%; margin-inline: 2px; border-radius: 22px;
-  background: linear-gradient(160deg, #ffffff1a, transparent 45%, #61171732), var(--accent-strong);
-  box-shadow: inset 0 1px 2px #fff7, inset 0 -2px 4px #61171738, 0 2px 6px #61171726;
-  transition: transform 220ms cubic-bezier(.22,.86,.27,1.08), opacity 150ms ease;
-}
-.nav-item {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
-  min-width: 0; min-height: 52px; padding: 3px; border: 0; border-radius: 22px; background: transparent;
-  color: #214849; font-size: .6875rem; line-height: 1.18; text-align: center; font-weight: 650;
-}
-.nav-item[aria-current="page"] { color: #fff; font-weight: 750; }
-.dock:has(.nav-calendar:active) .nav-indicator { --tab: 0; }
-.dock:has(.nav-applications:active) .nav-indicator { --tab: 1; }
-.dock:has(.nav-profile:active) .nav-indicator { --tab: 2; }
-.dock:has(.nav-item:active) .nav-indicator > span { transform: scale(1.035, 1.06); opacity: .96; }
-
 .glass-control {
   display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0;
   border-radius: 50%; color: var(--accent-strong); touch-action: manipulation;
@@ -485,7 +454,6 @@ html[data-screen="search"] :is(.topbar, .calendar-header) { visibility: hidden; 
     background: #f8fdfc; border-color: #608582;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
-  .nav-indicator > span { background: var(--accent-strong); }
   .search-panel { background: var(--canvas); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -550,15 +518,6 @@ html[data-screen="search"] :is(.topbar, .calendar-header) { visibility: hidden; 
   -webkit-backdrop-filter:saturate(170%) blur(21px);backdrop-filter:saturate(170%) blur(21px);
  }
 }
-#app .mobile-tabs{width:min(calc(100% - 32px),418px);bottom:max(15px,env(safe-area-inset-bottom))}
-#app .dock{--dock-inset:5px;border-radius:40px;box-shadow:inset 0 1px 1px var(--shine),inset 0 -2px 3px #1920320d,0 0 0 1px var(--soft-line),var(--strong-shadow)}
-#app .mobile-tabs::before{content:"";position:absolute;inset:-22px -100vw -60px;pointer-events:none;background:linear-gradient(to bottom,transparent 0%,var(--canvas) 82%);z-index:-1}
-#app .nav-indicator>span{background:var(--surface);border-radius:36px;box-shadow:inset 0 0 0 1px var(--edgelight),0 2px 9px #0e162215,0 0 0 1px #17202e08}
-#app .nav-item{gap:3px;min-height:54px;font-size:11.5px;font-weight:590;letter-spacing:-.015em;color:var(--ink)}
-#app .nav-item[aria-current]{color:var(--accent);font-weight:700}
-.nav-item[aria-current] svg{stroke-width:2;fill:var(--accent-soft)}
-.nav-item svg{transition:transform .32s var(--ease)}
-.nav-item[aria-current] svg{transform:translateY(-1px)}
 #app .toast{padding:14px 18px;bottom:calc(94px + env(safe-area-inset-bottom));background:var(--ink);color:var(--surface);border-radius:18px;box-shadow:var(--strong-shadow);text-align:center}
 /* Cover */
 html[data-screen=welcome]{background:#090c12;color-scheme:dark}
@@ -604,7 +563,6 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
 #app .calendar-main{padding-top:2px;gap:12px}
 #app .calendar-header{top:0;min-height:60px;margin-inline:calc(-1 * var(--side));padding:8px var(--side);pointer-events:auto;
  transition:background .22s,box-shadow .22s}
-#app .calendar-header[data-scrolled]{background:var(--fog);box-shadow:0 1px 0 var(--soft-line);backdrop-filter:saturate(150%) blur(22px);-webkit-backdrop-filter:saturate(150%) blur(22px)}
 #app .calendar-header h1{font-size:clamp(21px,7vw,32px);opacity:1;transform-origin:left center;transition:transform .28s var(--ease);letter-spacing:-.055em}
 #app .calendar-header[data-scrolled] h1{transform:scale(.82)}
 #app .glass-control{width:44px;height:44px;border-radius:50%}
@@ -747,8 +705,6 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
  #app .search-result>svg{display:none}
  #app .glass-input{padding-left:12px;gap:6px}
  #app .glass-input input::placeholder{font-size:14px}
- #app .mobile-tabs{width:calc(100% - 20px)}
- #app .nav-item{font-size:10.5px;min-height:50px}
  #app .welcome h1{font-size:13.6vw}
  #app .welcome-start{font-size:14px;padding-inline:18px}
  #app .insurance{padding:9px;gap:4px}
@@ -764,8 +720,6 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
  #app .filter-options .filter-picker:nth-child(3) .filter-picker-options{left:auto}
 }
 @media (max-height:520px){
- #app .mobile-tabs{bottom:6px}
- #app .nav-item{min-height:44px}
  #app .main:focus-within:has(input:focus,textarea:focus)~.mobile-tabs{display:none}
  #app .search-toolbar{padding-top:0;padding-bottom:4px}
  #app .search-panel{padding-top:7px}
@@ -776,14 +730,12 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
  #app :is(.glass,.calendar-header[data-scrolled],.subbar){background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--muted)}
- #app .nav-indicator>span{background:var(--accent-soft)}
 }
 /* Fit small screens without hiding the entry price below the tab bar. */
 #app .record>button[class]{grid-column:1/-1}
 #app .record>.secondary-text+.secondary-text{font-size:13px}
 
 #app .calendar-header[data-scrolled],#app .subbar{background:color-mix(in srgb,var(--canvas) 90%,transparent)}
-#app .dock{--veil:color-mix(in srgb,var(--surface) 72%,transparent)}
 #app .filter-count{color:#fff}
 @media(max-height:700px){
  #app .calendar-header{min-height:52px;padding-block:4px}
@@ -812,7 +764,6 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
 @media(hover:hover){
 }
 #app .filter-toggle:focus-visible{outline-offset:1px;outline-width:2px}
-#app .nav-item:focus-visible{outline-offset:-1px}
 #app .search-summary strong .counter{min-width:24px;text-align:center;letter-spacing:0}
 #app .search-result-text span.result-meta{line-height:1.35}
 #app .search-panel{background:var(--canvas)}
@@ -840,9 +791,7 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
 }
 @media(max-width:305px){
  #app .calendar-header h1{font-size:18px}
- #app .calendar-tools{gap:4px}
  #app .calendar-header{gap:3px}
- #app .nav-item{font-size:9.5px}
  #app .welcome-start{font-size:13px;padding-inline:14px}
 }
 @media(prefers-contrast:more){
@@ -930,26 +879,26 @@ html[data-screen="event-form"] #app .main {padding-bottom:22px}
  --border:#36373b;--accent:#ff7862;--accent-strong:#ff8c77;--accent-soft:#442722;--lift:none
 }
 :root[data-host=max],:root[data-host=telegram]:not([data-insets]){--host-bar:56px}
-html,html[data-screen=calendar]{scroll-snap-type:none;scroll-padding-block:calc(var(--inset-top) + 70px) calc(var(--inset-bottom) + 84px)}
+html,html[data-screen=calendar]{scroll-snap-type:none;scroll-padding-block:calc(var(--inset-top) + 70px) calc(var(--inset-bottom) + 106px)}
 body{padding-left:var(--edge-left);padding-right:var(--edge-right)}
 #app .app-theme{--button-primary:#ce3521;--button-primary-contrast:#fff;--controls-active:#ce3521}
 #app :is(.mobile-tabs,.search-panel,.toast){left:calc((100% + var(--edge-left) - var(--edge-right)) / 2);max-width:calc(100% - var(--edge-left) - var(--edge-right))}
 html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
-#app .main{padding-top:22px;padding-bottom:calc(96px + var(--inset-bottom))}
+#app .main{padding-top:22px;padding-bottom:calc(112px + var(--inset-bottom))}
 #app .subbar+.main,#app .subbar+[hidden]+.main{padding-top:5px}
 #app .subbar{
- position:sticky;top:var(--inset-top);display:flex;align-items:center;min-height:54px;
+ position:sticky;top:var(--inset-top);display:flex;align-items:center;min-height:60px;
  background:var(--canvas);border:0;box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas)
 }
 #app .back-button{
- display:flex;align-items:center;gap:4px;min-height:44px;padding:0 8px 0 0;margin-left:-5px;
+ display:flex;align-items:center;gap:3px;min-height:44px;padding:0 16px 0 8px;
  border:0;background:transparent;color:var(--ink);font-weight:550;font-size:16px
 }
 #app .search-panel{padding-top:calc(10px + var(--inset-top));width:min(100%,var(--shell))}
 #app .search-results{padding-bottom:calc(22px + var(--inset-bottom))}
 #app .poster-viewer button{top:calc(var(--inset-top) + 10px);right:calc(10px + var(--edge-right))}
 #app .poster-viewer img{max-height:calc(95dvh - var(--inset-top) - var(--inset-bottom))}
-#app .toast{bottom:calc(80px + var(--inset-bottom))}
+#app .toast{bottom:calc(98px + var(--inset-bottom))}
 #app h1{font-size:clamp(27px,8.2vw,36px);letter-spacing:-.047em}
 #app .page-heading h1{overflow-wrap:anywhere}
 #app :is(.surface,.content-section,.empty,.search-result){border-radius:18px;border:0;box-shadow:var(--lift)}
@@ -988,9 +937,7 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  top:var(--inset-top);min-height:56px;padding-block:6px 2px;background:var(--canvas);
  box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas)
 }
-#app .calendar-header[data-scrolled]{background:var(--canvas);box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas),0 1px 0 var(--soft-line);backdrop-filter:none;-webkit-backdrop-filter:none}
 #app .calendar-header h1{font-size:clamp(29px,8.7vw,38px);font-weight:775;letter-spacing:-.055em}
-#app .calendar-tools{gap:8px}
 #app .glass-control{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--soft-line);border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 #app .filter-toggle[aria-expanded=true]{background:var(--ink);color:var(--surface)}
 #app .sport-rail{
@@ -1067,17 +1014,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 #app .content-section:last-child{border:0}
 #app .discussion textarea{background:var(--surface)}
 #app .detail-summary .cutoff{color:var(--muted)}
-#app .mobile-tabs{
- width:min(100%,var(--shell));background:var(--surface);padding-bottom:var(--inset-bottom);bottom:0;
- border-top:1px solid var(--soft-line);box-shadow:0 -4px 18px #13172005
-}
-#app .mobile-tabs:before{display:none}
-#app .dock{--dock-inset:0px;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-#app .nav-indicator>span{box-shadow:none;border-radius:0 0 2px 2px;height:3px;background:var(--accent);width:35px;margin:-1px auto 0}
-#app .dock .nav-item:not([aria-current]){color:var(--muted)}
-#app .nav-item{gap:4px;min-height:64px;font-size:12px;font-weight:500;border-radius:9px}
-#app .nav-item[aria-current] svg{fill:none;stroke-width:2}
-#app .nav-item:focus-visible{outline-offset:-4px}
 #app .profile-line{gap:12px}
 #app .profile-pic{background:var(--ink);color:var(--canvas);box-shadow:none;width:54px;height:54px;font-size:18px}
 #app .theme-line{
@@ -1085,15 +1021,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  background:var(--surface);border-radius:18px;padding:12px 12px 12px 18px;box-shadow:var(--lift)
 }
 #app .theme-line h2{font-size:16px;letter-spacing:-.02em;font-weight:650}
-.theme-switch{
- position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:13px;
- background:var(--tint);padding:3px;isolation:isolate
-}
-.theme-switch:before{
- content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:10px;
- background:var(--surface);box-shadow:0 1px 4px #1112;z-index:-1;transition:transform .28s var(--ease)
-}
-[data-appearance=dark] .theme-switch:before{transform:translateX(100%)}
 .theme-switch button{
  display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
  font:500 14px/1.2 var(--copy);padding:6px clamp(7px,2.4vw,14px);background:transparent;
@@ -1106,7 +1033,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  #app .theme-line{padding:10px;gap:6px}
  .theme-switch button{padding-inline:7px;gap:4px;font-size:13px}
  #app .sport-rail{gap:18px}
- #app .nav-item{font-size:11.5px}
  #app .race-footer strong{font-size:16px}
 }
 @media(max-width:310px){
@@ -1114,7 +1040,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  #app .open-event{font-size:14px}
 }
 @media (max-height:650px){
- #app .nav-item{min-height:55px}
  #app .calendar-main{padding-top:2px;gap:8px}
  #app .calendar-header{min-height:52px}
  #app .sport-chip{min-height:44px}
@@ -1125,7 +1050,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  html,#app,#app .app-theme,#app .theme-line,#app :is(.surface,.mobile-tabs,.max-input-shell,.theme-switch,.calendar-header){
   transition:background-color .2s ease-out,color .2s ease-out,border-color .2s ease-out
  }
- #app .theme-switch:before{transition:transform .28s var(--ease),background-color .2s}
  #app .poster-viewer[open]{animation:ecEnter .2s var(--ease)}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1142,9 +1066,6 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
 #app .race-list:has(.open-event:active) .race-picture img{transform:scale(1.015)}
 #app .search-list .search-date{color:var(--accent-strong)}
 #app .search-result{border-radius:16px}
-#app .search-panel .glass-input{box-shadow:0 0 0 1px var(--border)}
-#app .search-panel .glass-input:focus-within{box-shadow:0 0 0 1.5px var(--accent)}
-#app .search-close{box-shadow:none;background:transparent}
 #app .sport-chip{white-space:nowrap}
 #app .page-heading h1{line-height:1.15}
 #app .calendar-header[data-scrolled] h1{transform:scale(.85)}
@@ -1153,17 +1074,11 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
 #app .chips button[aria-pressed=true]{color:var(--surface);background:var(--ink)}
 #app .filter-options .filter-picker-trigger{min-height:46px}
 #app .discussion textarea:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
-#app .nav-item:not([aria-current]):hover{color:var(--ink)}
 #app .race-detail .poster-full:focus-visible{outline-offset:-4px}
-html[data-screen=event-form] #app .mobile-tabs{padding-bottom:max(8px,var(--inset-bottom));width:100%;left:0}
 @media(min-width:480px){#app .filter-options .chips{grid-column:1/-1}}
 @media(max-height:650px){#app .filter-options .chips button{min-height:40px}}
 @media(prefers-reduced-motion:reduce){#app .race-list:has(.open-event:active) .race-picture img{transform:none}}
-#app .glass-input{background:var(--surface);border:0}
-#app .calendar-tools .glass-control{border:1px solid var(--soft-line);box-shadow:none}
 #app .theme-line .theme-switch button:focus-visible{outline-offset:0}
-[data-appearance=dark] .theme-switch:before{background:#414349;box-shadow:inset 0 0 0 1px #ffffff12,0 1px 5px #0001}
-#app .app-theme .nav-item:not([aria-current]){color:var(--muted)}
 #app .theme-switch svg{flex-shrink:0}
 #app .welcome-copy .lanes{margin-bottom:6px}
 @media(min-aspect-ratio:6/5){#app .cover-image img{object-position:85% 12%}}
@@ -1182,7 +1097,177 @@ html[data-screen=event-form] #app .mobile-tabs{padding-bottom:max(8px,var(--inse
 }
 @media(prefers-contrast:more){
  #app :is(.theme-line,.surface,.event-card,.glass-control,.content-section,.max-input-shell){outline:1px solid var(--muted)}
- #app .theme-switch:before{border:1px solid var(--ink)}
+}
+</style>
+<style id="liquid-glass">
+/* Translucent controls float over the opaque photo and form surfaces. */
+:root{
+ --glass-fill:rgba(255,255,255,.62);
+ --glass-dock:rgba(239,242,245,.59);
+ --glass-track:rgba(106,116,132,.12);
+ --glass-selected:rgba(255,255,255,.74);
+ --glass-active:#b72b16;
+ --glass-label:#17191e;
+ --glass-key:#fff;
+ --glass-edge:#ffffff96;
+ --glass-shade:#1b273618;
+ --glass-shadow:0 3px 10px #1e25300b,0 1px 3px #1a283311,0 0 0 .6px #30333b12;
+ --glass-rim:inset 0 1px 1px var(--glass-key),inset 1px 0 1.5px var(--glass-edge),
+   inset -1px 0 1px var(--glass-edge),inset 0 -1px 1px var(--glass-edge),inset 0 -3px 5px var(--glass-shade);
+ --glass-curve:cubic-bezier(.24,.83,.21,1.08);
+ --glass-frost:blur(16px) saturate(155%);
+}
+:root[data-appearance=dark]{
+ --glass-fill:rgba(49,51,57,.67);
+ --glass-dock:rgba(23,25,30,.63);
+ --glass-track:rgba(4,5,8,.50);
+ --glass-selected:rgba(52,55,61,.85);
+ --glass-active:#ffa08c;
+ --glass-label:#fafbff;
+ --glass-key:#ffffff68;
+ --glass-edge:#ffffff2e;
+ --glass-shade:#05070d36;
+ --glass-shadow:0 3px 9px #0002,0 1px 3px #0002,0 0 0 .7px #0003;
+}
+#app .mobile-tabs{
+ position:fixed;z-index:25;transform:translateX(-50%);bottom:calc(14px + var(--inset-bottom));
+ width:min(420px,calc(100% - var(--edge-left) - var(--edge-right) - 30px));
+}
+#app .mobile-tabs:before{
+ content:"";pointer-events:none;position:absolute;z-index:-1;
+ width:min(var(--shell),calc(100vw - var(--edge-left) - var(--edge-right)));left:50%;transform:translateX(-50%);
+ top:10px;bottom:calc(-15px - var(--inset-bottom));
+ background:linear-gradient(transparent 8%,color-mix(in srgb,var(--canvas) 27%,transparent) 56%,var(--canvas) 104%)
+}
+#app .dock{
+ --dock-inset:5px;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ padding:var(--dock-inset);border-radius:99px;box-shadow:0 8px 26px #0f17251e,0 2px 6px #0c16201a,0 0 0 .65px var(--glass-shade)
+}
+#app .dock:before,#app .dock:after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit
+}
+#app .dock:before{
+ background:linear-gradient(166deg,var(--glass-edge),transparent 29%,transparent 73%,var(--glass-shade)),var(--glass-dock);
+ box-shadow:var(--glass-rim);
+ -webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost)
+}
+#app .dock[data-lens=on]:before{backdrop-filter:blur(12px) saturate(165%) url(#tab-lens)}
+#app .dock:after{
+ background:radial-gradient(ellipse 96px 19px at var(--glint,23%) 0%,var(--glass-edge),transparent);
+ opacity:.72;transition:opacity .2s
+}
+#app .dock:active:after{opacity:1}
+#app .nav-indicator{
+ position:absolute;pointer-events:none;inset:var(--dock-inset) auto var(--dock-inset) var(--dock-inset);
+ width:calc((100% - var(--dock-inset) * 2) / 3);
+ transform:translateX(calc(var(--selected-tab) * 100%));transition:transform .39s var(--glass-curve)
+}
+#app .nav-indicator>span,#app .theme-switch:before,#app .display-switch:before{
+ border-radius:99px;
+ background:linear-gradient(153deg,var(--glass-edge),transparent 35%,transparent 80%,var(--glass-shade)),var(--glass-selected);
+ box-shadow:var(--glass-rim),0 1px 3px var(--glass-shade),0 3px 10px #161f2c0c
+}
+#app .nav-indicator>span{
+ display:block;height:100%;margin-inline:1px;
+ transition:transform .27s var(--glass-curve)
+}
+#app .nav-item{
+ display:grid;place-items:center;align-content:center;position:relative;min-width:0;min-height:56px;
+ border:0;border-radius:99px;background:transparent;color:var(--glass-label);padding:3px 0;
+ font:500 12px/1.17 var(--copy);letter-spacing:-.014em;gap:4px
+}
+#app .nav-item[aria-current]{color:var(--glass-active);font-weight:680}
+#app .nav-item svg{transition:transform .34s var(--glass-curve)}
+#app .nav-item[aria-current] svg{transform:translateY(-1px) scale(1.05);stroke-width:2}
+#app .nav-item:focus-visible{outline-offset:-3px}
+@media(hover:hover){#app .nav-item:not([aria-current]):hover{background:var(--glass-track)}}
+#app .theme-switch{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;border-radius:99px;
+ background:var(--glass-track);padding:3px;box-shadow:inset 0 1px 2px var(--glass-shade)
+}
+#app .theme-switch:before,#app .display-switch:before{
+ content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);
+ transition:transform .32s var(--glass-curve),background-color .2s
+}
+:root[data-appearance=dark] #app .theme-switch:before{transform:translateX(100%)}
+#app .theme-switch button{position:relative;border-radius:99px;min-height:44px}
+#app .theme-switch button[aria-pressed=true]{color:var(--glass-label)}
+#app .theme-switch button[aria-pressed=true] svg{color:var(--glass-active)}
+#app .theme-line .theme-switch button:focus-visible{outline-offset:-2px}
+/* Toolbar actions share a single rim. Search expands into a matching field. */
+#app .calendar-tools,#app .back-button,#app .search-toolbar .glass-input,#app .search-close{
+ position:relative;border-radius:99px;border:0;
+ background:linear-gradient(155deg,var(--glass-edge),transparent 40%),var(--glass-fill);
+ box-shadow:var(--glass-rim),var(--glass-shadow);
+ -webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost)
+}
+#app .calendar-tools{padding:1px 3px;gap:2px}
+#app .calendar-tools:before{
+ position:absolute;content:"";left:50%;width:1px;top:13px;bottom:13px;
+ background:color-mix(in srgb,var(--ink) 14%,transparent)
+}
+#app .calendar-tools .glass-control{width:46px;background:none;border:0;box-shadow:none;color:var(--ink)}
+#app .calendar-tools .filter-toggle[aria-expanded=true]{color:var(--accent-strong);background:var(--accent-soft)}
+#app .calendar-tools .filter-count{right:-2px;top:-3px}
+#app .calendar-tools button:focus-visible{outline-offset:-2px}
+#app .search-toolbar .glass-input:focus-within{
+ box-shadow:var(--glass-rim),0 0 0 1.5px var(--accent),0 4px 12px var(--glass-shade)
+}
+#app .calendar-header[data-scrolled],#app .subbar{
+ background:color-mix(in srgb,var(--canvas) 80%,transparent);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+ box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas),0 1px 0 var(--soft-line)
+}
+#app .subbar .back-button{margin-left:0;font:560 15px/1.2 var(--copy)}
+#app .search-toolbar .search-close{color:var(--ink)}
+#app .poster-viewer button{background:#101419aa;box-shadow:inset 0 1px 1px #ffffff57,0 0 0 1px #ffffff36;backdrop-filter:blur(12px)}
+html[data-screen=event-form] #app .mobile-tabs{left:0;padding-bottom:calc(14px + var(--inset-bottom))}
+@media(max-width:365px){
+ #app .nav-item{font-size:11.5px}
+ #app .mobile-tabs{width:calc(100% - var(--edge-left) - var(--edge-right) - 22px)}
+}
+@media(max-width:310px){
+ #app .nav-item{font-size:10.5px}
+ #app .calendar-tools .glass-control{width:44px}
+}
+@media(max-height:740px){
+ #app .nav-item{min-height:49px;gap:2px}
+ #app .mobile-tabs{bottom:calc(8px + var(--inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app .dock:has(button:active) .nav-indicator>span{transform:scale(1.045,1.035)}
+ #app .nav-item:active svg{transform:scale(.91)}
+ #app .dock:has(.nav-calendar:active) .nav-indicator{transform:translateX(0)}
+ #app .dock:has(.nav-applications:active) .nav-indicator{transform:translateX(100%)}
+ #app .dock:has(.nav-profile:active) .nav-indicator{transform:translateX(200%)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root[data-appearance]{--glass-fill:var(--surface);--glass-dock:var(--surface)}
+ #app .calendar-header[data-scrolled],#app .subbar{background:var(--canvas)}
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
+ :root[data-appearance]{--glass-fill:var(--surface);--glass-dock:var(--surface);--glass-selected:var(--surface);--glass-frost:none}
+ #app .dock[data-lens]:before,#app .dock:before,#app .calendar-header[data-scrolled],#app .subbar{
+  background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none
+ }
+ #app .nav-indicator>span,#app .theme-switch:before,#app .display-switch:before{box-shadow:inset 0 0 0 1.5px var(--ink)}
+ #app .dock:after{display:none}
+ #app .theme-switch button[aria-pressed=true]{color:var(--ink)}
+}
+/* Let the profile contract where the messenger uses part of the viewport.
+   Keep the same input heights, and allow the page to scroll on short devices. */
+html[data-screen=profile] #app .main{
+ --room:clamp(0px,(100dvh - var(--inset-top) - var(--inset-bottom) - 735px) / 14,6px);
+ padding-top:calc(10px + var(--room));gap:calc(9px + var(--room))
+}
+html[data-screen=profile] #app .main>.workflow{gap:calc(9px + var(--room) / 2)}
+html[data-screen=profile] #app .theme-line{padding-block:calc(7px + var(--room) * .75)}
+html[data-screen=profile] #app .form-section{padding-block:calc(10px + var(--room))}
+html[data-screen=profile] #app [data-form=profile]{gap:calc(10px + var(--room) * .67)}
+html[data-screen=profile] #app .field{gap:calc(4px + var(--room) / 3)}
+html[data-screen=profile] #app [data-form=profile] .max-input-shell{min-height:0}
+html[data-screen=profile] #app [data-form=profile] .max-input-shell>label{
+ min-height:clamp(44px,(100dvh - var(--inset-top) - var(--inset-bottom) - 420px) / 6,50px)
 }
 </style>
 </head>
@@ -1429,7 +1514,81 @@ function su(name,id,scroll=0,enterSearch=false) {
 function Db(t,e){let n=ie.name==="search"?ba.querySelector(".search-results")?.scrollTop:window.scrollY;Hl.push({...ie,scroll:n}),t==="search"&&(Uv="",hs={...ru}),su(t,e,0,t==="search")}function Xb(t){if (guardEventExit(()=>Xb(t))) return;Hl.length=0,su(t)}function Xv(){
  const viewer = document.querySelector(".poster-viewer[open]");
  if (viewer) { viewer.close(); return; }
- if (guardEventExit(Xv)) return;let t=Hl.pop()??{name:"calendar"},e=ie.name==="search";su(t.name,t.id,t.scroll),e&&t.name==="calendar"&&ba.querySelector('[data-action="search"]')?.focus({preventScroll:!0})}function qv(t){return et.managedEvents.find(e=>e.id===t)??et.calendar.find(e=>e.id===t)}var Bb=[["calendar","Старты","calendar"],["applications","\u041C\u043E\u0438 \u0437\u0430\u044F\u0432\u043A\u0438","clipboard"],["profile","\u041F\u0440\u043E\u0444\u0438\u043B\u044C","user"]];function V3(){let t=["calendar","event","register"].includes(ie.name)?"calendar":["applications","application"].includes(ie.name)?"applications":"profile";return(0,d.jsx)("footer",{className:"mobile-tabs",children:(0,d.jsxs)("nav",{className:"dock","aria-label":"\u041E\u0441\u043D\u043E\u0432\u043D\u044B\u0435 \u0440\u0430\u0437\u0434\u0435\u043B\u044B",style:{"--selected-tab":Bb.findIndex(([e])=>e===t)},children:[(0,d.jsx)("span",{className:"nav-indicator","aria-hidden":"true",children:(0,d.jsx)("span",{})}),Bb.map(([e,n,l])=>(0,d.jsxs)("button",{type:"button",className:"nav-item nav-"+e,"data-action":"home","data-id":e,"aria-current":e===t?"page":void 0,children:[(0,d.jsx)(yn,{name:l,size:22}),(0,d.jsx)("span",{children:n})]},e))]})})}function ze({action:t,id:e,children:n,variant:l="primary",stretched:a=!1,...i}){return(0,d.jsx)(ti,{type:"button",size:"large",variant:l,stretched:a,"data-action":t,"data-id":e,...i,children:n})}function Ca({title:t,description:e,children:n}){return(0,d.jsxs)("header",{className:"page-heading",children:[(0,d.jsx)("h1",{tabIndex:-1,children:t}),e&&(0,d.jsx)("p",{children:e}),n]})}function qc({children:t,variant:e=""}){return(0,d.jsx)("span",{className:"badge "+e,children:t})}function ys({value:t}){return(0,d.jsx)(qc,{variant:t,children:Ab[t]})}
+ if (guardEventExit(Xv)) return;let t=Hl.pop()??{name:"calendar"},e=ie.name==="search";su(t.name,t.id,t.scroll),e&&t.name==="calendar"&&ba.querySelector('[data-action="search"]')?.focus({preventScroll:!0})}function qv(t){return et.managedEvents.find(e=>e.id===t)??et.calendar.find(e=>e.id===t)}var Bb=[["calendar","Старты","calendar"],["applications","\u041C\u043E\u0438 \u0437\u0430\u044F\u0432\u043A\u0438","clipboard"],["profile","\u041F\u0440\u043E\u0444\u0438\u043B\u044C","user"]];
+// The dock uses native backdrop blur. On Chromium a small displacement map
+// bends the blurred image near the curved rim. The labels stay outside the filter.
+function dockMap(width,height){
+ const canvas=document.createElement("canvas");
+ canvas.width=width;
+ canvas.height=height;
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return null;
+ const frame=ctx.createImageData(width,height);
+ const radius=height/2;
+ const band=Math.min(13,radius*.45);
+ let offset=0;
+ for(let y=.5;y<height;y++)for(let x=.5;x<width;x++){
+   const dx=x-Math.max(radius,Math.min(x,width-radius));
+   const dy=y-radius;
+   const distance=Math.hypot(dx,dy);
+   const t=(radius-distance)/band;
+   const refraction=t>0&&t<1 ? -116*Math.sin(Math.PI*t)*(1-t*.55)/distance : 0;
+   frame.data[offset++]=128+refraction*dx;
+   frame.data[offset++]=128+refraction*dy;
+   frame.data[offset++]=128;
+   frame.data[offset++]=255;
+ }
+ ctx.putImageData(frame,0,0);
+ return canvas.toDataURL();
+}
+function useDockGlass(ref){
+ ot.useEffect(()=>{
+   const bar=ref.current;
+   const chromium=navigator.userAgentData?.brands?.some(b=>b.brand==="Chromium")??/Chrome\//.test(navigator.userAgent);
+   if(!chromium||!window.ResizeObserver||!window.SVGFEDisplacementMapElement||
+      !CSS.supports("backdrop-filter","url(#tab-lens)"))return;
+   const image=bar.querySelector("feImage");
+   let size="";
+   const observer=new ResizeObserver(()=>{
+     const w=bar.offsetWidth,h=bar.offsetHeight;
+     if(!w||!h||size===w+"x"+h)return;
+     size=w+"x"+h;
+     try{
+       const src=dockMap(w,h);
+       if(src){
+         image.setAttribute("href",src);
+         bar.dataset.lens="on";
+       }
+     }catch{delete bar.dataset.lens}
+   });
+   observer.observe(bar);
+   return ()=>observer.disconnect();
+ },[]);
+}
+function V3(){
+ const active=["calendar","event","register"].includes(ie.name)?"calendar":
+   ["applications","application"].includes(ie.name)?"applications":"profile";
+ const ref=ot.useRef(null);
+ useDockGlass(ref);
+ function shine(e){
+   if((e.pointerType==="touch"&&e.type==="pointermove")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const el=e.currentTarget;
+   const x=e.clientX-el.getBoundingClientRect().left;
+   el.style.setProperty("--glint",Math.round(x)+"px");
+ }
+ return ec("footer",{className:"mobile-tabs"},
+   ec("nav",{ref,className:"dock","aria-label":"Основные разделы",onPointerMove:shine,onPointerDown:shine,
+     style:{"--selected-tab":Bb.findIndex(([id])=>id===active)}},
+     ec("svg",{width:0,height:0,"aria-hidden":true,style:{position:"absolute"}},
+       ec("defs",null,ec("filter",{id:"tab-lens",x:"0%",y:"0%",width:"100%",height:"100%",colorInterpolationFilters:"sRGB"},
+         ec("feImage",{width:"100%",height:"100%",preserveAspectRatio:"none",result:"rim"}),
+         ec("feDisplacementMap",{in:"SourceGraphic",in2:"rim",xChannelSelector:"R",yChannelSelector:"G",scale:22})))),
+     ec("span",{className:"nav-indicator","aria-hidden":true},ec("span")),
+     Bb.map(([id,label,icon])=>ec("button",{type:"button",key:id,className:"nav-item nav-"+id,
+       "data-action":"home","data-id":id,"aria-current":id===active?"page":undefined},ecIcon(icon,23),ec("span",null,label)))))
+}
+
+function ze({action:t,id:e,children:n,variant:l="primary",stretched:a=!1,...i}){return(0,d.jsx)(ti,{type:"button",size:"large",variant:l,stretched:a,"data-action":t,"data-id":e,...i,children:n})}function Ca({title:t,description:e,children:n}){return(0,d.jsxs)("header",{className:"page-heading",children:[(0,d.jsx)("h1",{tabIndex:-1,children:t}),e&&(0,d.jsx)("p",{children:e}),n]})}function qc({children:t,variant:e=""}){return(0,d.jsx)("span",{className:"badge "+e,children:t})}function ys({value:t}){return(0,d.jsx)(qc,{variant:t,children:Ab[t]})}
 /* Presentation components. */
 function ecDemoId(){
  if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
