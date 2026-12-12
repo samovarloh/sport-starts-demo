@@ -1028,11 +1028,28 @@ html[data-screen="event-form"] #app .main {padding-bottom:22px}
   #app [data-form="event"] .field label small {display:inline-block}
 }
 #app .poster .photo-tags {justify-content:flex-start;gap:10px}
-#app .poster.custom-art {gap:14px;background:#111720}
-#app .custom-art::after {content:"";position:absolute;inset:-28px;background:var(--art) center/cover;filter:blur(20px);opacity:.48;z-index:-2}
-#app .poster-full {padding:0;border:none;display:grid;place-items:center;background:transparent;cursor:zoom-in}
-#app .poster-full img {width:auto;max-width:100%;height:auto;max-height:min(65vw,310px);border-radius:10px;box-shadow:0 3px 14px #0003}
-#app .poster-detail .poster-full img {max-height:52dvh}
+/* Uploaded artwork keeps its own proportions. Metadata stays outside the image. */
+#app .poster.custom-art {
+  --inset:clamp(14px,4vw,20px);
+  display:block;
+  min-height:0;
+  padding:0;
+  background:#101319;
+}
+#app .custom-art::before {content:none}
+#app .custom-art .photo-tags {align-items:center;padding:12px var(--inset)}
+#app .custom-art .date-block {
+  flex-direction:row;width:auto;min-height:33px;padding:5px 10px;
+  border-radius:12px;gap:5px;
+}
+#app .custom-art .date-block b {font-size:16px}
+#app .custom-art figcaption {padding:var(--inset)}
+#app .poster-full {
+  display:block;width:100%;padding:0;border:0;border-radius:0;
+  background:transparent;cursor:zoom-in;touch-action:pan-y pinch-zoom;
+}
+#app .poster-full img {display:block;width:100%;height:auto}
+#app .poster-full:focus-visible {outline:3px solid white;outline-offset:-3px}
 .poster-viewer {margin:auto;padding:0;border:0;background:transparent;max-width:96vw;max-height:95dvh}
 .poster-viewer::backdrop {background:#08090dee}
 .poster-viewer img {display:block;max-width:96vw;max-height:90dvh}
@@ -1328,7 +1345,7 @@ function ou(demo,start,message=""){
  ))
 }
 function posterSource(event) {
-  return event?.poster ?? Bv.get(event?.id);
+  return event?.poster || Bv.get(event?.id);
 }
 async function resizePoster(file) {
   if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 12*1024*1024)
@@ -1445,7 +1462,7 @@ function EcThumb({event}){
 }
 function Gb({event:t,detail=false,eager=false}){
  const src=posterSource(t), dt=ecDate(t.startDate);
- return ec("figure",{style:t.poster?{"--art":"url("+src+")"}:undefined,className:"poster "+(t.poster?"custom-art ":"")+(detail?"poster-detail ":"poster-list ")+(src?"poster-photo":"poster-text"),"data-kind":t.id,"data-sport":ms.indexOf(t.sport),"data-long":t.title.length>46?"":undefined},
+ return ec("figure",{className:"poster "+(t.poster?"custom-art ":"")+(detail?"poster-detail ":"poster-list ")+(src?"poster-photo":"poster-text"),"data-kind":t.id,"data-sport":ms.indexOf(t.sport),"data-long":t.title.length>46?"":undefined},
    t.poster?null:src?ec("img",{src,alt:"",loading:detail||eager?"eager":"lazy",decoding:"async"}):ec(ot.Fragment,null,ec(EcLanes),ec("span",{className:"ghost-sport"},ecSport(t.sport,155))),
    ec("div",{className:"photo-tags"},
      !detail&&ec("time",{dateTime:t.startDate,className:"date-block","aria-label":Ta(t.startDate)},ec("b",null,dt.getUTCDate()),ec("span",null,ecMonths[dt.getUTCMonth()]),ru.sort!=="date"&&ec("small",null,dt.getUTCFullYear())),
