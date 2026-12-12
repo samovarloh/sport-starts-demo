@@ -1028,27 +1028,39 @@ html[data-screen="event-form"] #app .main {padding-bottom:22px}
   #app [data-form="event"] .field label small {display:inline-block}
 }
 #app .poster .photo-tags {justify-content:flex-start;gap:10px}
-/* Uploaded artwork keeps its own proportions. Metadata stays outside the image. */
-#app .poster.custom-art {
+/* Identical cover geometry for built-in posters, uploads and the crop preview. */
+#app .poster.poster-photo {
   --inset:clamp(14px,4vw,20px);
-  display:block;
-  min-height:0;
-  padding:0;
-  background:#101319;
+  display:block; min-height:0; padding:0;
+  background:var(--surface); color:var(--ink);
 }
-#app .custom-art::before {content:none}
-#app .custom-art .photo-tags {align-items:center;padding:12px var(--inset)}
-#app .custom-art .date-block {
-  flex-direction:row;width:auto;min-height:33px;padding:5px 10px;
+#app .poster-photo::before {content:none}
+#app .poster-photo .photo-tags {
+  position:absolute; top:var(--inset); left:var(--inset); right:var(--inset);
+  align-items:center; pointer-events:none; z-index:1;
+}
+#app .poster-photo .date-block {
+  flex-direction:row;width:auto;min-height:34px;padding:5px 11px;
   border-radius:12px;gap:5px;
 }
-#app .custom-art .date-block b {font-size:16px}
-#app .custom-art figcaption {padding:var(--inset)}
+#app .poster-photo .date-block b {font-size:16px}
+#app .poster-photo .poster-sport {background:#0b1222ad}
+#app .poster-photo figcaption {position:relative;padding:var(--inset)}
+#app .poster-photo .open-event::after {content:"";border-radius:0}
+#app .poster-photo :is(h1,h3) {font-size:clamp(21px,5.6vw,27px);color:var(--ink);text-shadow:none}
+#app .poster-photo .poster-city {color:var(--muted);text-shadow:none}
+#app .poster-photo .poster-meta {border-color:var(--border)}
+#app .poster-photo .open-event {background:var(--accent);color:var(--button-primary-contrast)}
+#app .poster-photo + .card-status {background:var(--surface);padding-inline:clamp(14px,4vw,20px)}
 #app .poster-full {
   display:block;width:100%;padding:0;border:0;border-radius:0;
-  background:transparent;cursor:zoom-in;touch-action:pan-y pinch-zoom;
+  background:var(--tint);cursor:zoom-in;touch-action:pan-y pinch-zoom;
 }
-#app .poster-full img {display:block;width:100%;height:auto}
+#app .poster-full img,#app .poster-picker img {
+  display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;
+}
+#app .poster-picker input[type=range] {width:100%;accent-color:var(--accent);height:32px}
+#app .poster-list .poster-full {cursor:pointer}
 #app .poster-full:focus-visible {outline:3px solid white;outline-offset:-3px}
 .poster-viewer {margin:auto;padding:0;border:0;background:transparent;max-width:96vw;max-height:95dvh}
 .poster-viewer::backdrop {background:#08090dee}
@@ -1141,6 +1153,7 @@ function zv(data, now, original) {
     sport: data.sport, city: rl(data.city, "Город", 80),
     venue: rl(data.venue, "Место проведения", 180),
     startDate: data.startDate, startTime, deadline: data.deadline, poster,
+    crop: Math.min(100, Math.max(0, Number(data.crop ?? original?.crop ?? 50) || 0)),
     price: data.price, description: rl(data.description, "Описание", 1200)
   };
 }
@@ -1373,14 +1386,24 @@ async function resizePoster(file) {
   throw Error("Выберите изображение меньшего размера.");
 }
 
+function defaultCrop(event) {
+  if (event?.poster || !Bv.has(event?.id)) return 50;
+  return {"park-run":30,"pool-cup":21,"weekend-court":12,"volga-ride":16}[event.id] ?? 50;
+}
+function coverStyle(crop = 50) {
+  return {objectPosition: crop + "% " + crop + "%"};
+}
+
 function PosterField({event,editor}) {
+  const [crop,setCrop] = ot.useState(event?.crop ?? defaultCrop(event));
+  const [ratio,setRatio] = ot.useState(0);
   const file = ot.useRef(null);
   const input = ot.useRef(null);
   const [poster,setPoster] = ot.useState(event?.poster ?? "");
   const [error,setError] = ot.useState("");
   const preview = poster || Bv.get(event?.id);
   function change(value) {
-    Vv.flushSync(() => setPoster(value));
+    Vv.flushSync(() => { setPoster(value); setCrop(defaultCrop({id:event?.id,poster:value})); });
     editor.update();
     setError("");
   }
@@ -1399,20 +1422,35 @@ function PosterField({event,editor}) {
     ec("strong",null,"Афиша мероприятия"),
     ec("input",{type:"hidden",name:"poster",ref:input,value:poster,readOnly:true}),
     ec("input",{type:"file",hidden:true,ref:file,accept:"image/jpeg,image/png,image/webp",onChange:pick}),
-    preview && ec("img",{src:preview,alt:"Предпросмотр афиши"}),
+    preview && ec("img",{src:preview,alt:"Предпросмотр афиши",style:coverStyle(crop),
+      onLoad:e=>setRatio(e.target.naturalWidth/e.target.naturalHeight)}),
+    ec("input",{type:"hidden",name:"crop",value:crop,readOnly:true}),
+    preview && ratio>0 && Math.abs(ratio-4/3)>.001 && ec("label",null,
+      ratio>4/3?"Кадр по горизонтали":"Кадр по вертикали",
+      ec("input",{type:"range",min:0,max:100,value:crop,onChange:e=>{
+        const position = Number(e.target.value);
+        Vv.flushSync(()=>setCrop(position));
+        editor.update();
+      }})),
     ec(ti,{type:"button",variant:"secondary",size:"large",stretched:true,disabled:editor.processing,
       onClick:()=>file.current.click()},editor.processing?"Обработка…":preview?"Заменить афишу":"Загрузить афишу"),
     poster && ec(ti,{type:"button",variant:"ghost",disabled:editor.processing,onClick:()=>change("")},
       Bv.has(event?.id)?"Вернуть исходную афишу":"Удалить афишу"),
-    ec("p",{className:"field-hint"},"JPG, PNG или WebP до 12 МБ"),
+    ec("p",{className:"field-hint"},"Формат обложки 4:3 · JPG, PNG или WebP до 12 МБ"),
     error && ec("p",{className:"field-error",role:"alert"},error));
 }
 
-function PosterImage({src,title}) {
+function PosterImage({src,title,crop,eager,eventId}) {
+  if (eventId) return ec("button",{type:"button",className:"poster-full","data-action":"event",
+    "data-id":eventId,"aria-label":"Открыть мероприятие «"+title+"»"},
+    ec("img",{src,alt:"",style:coverStyle(crop),loading:eager?"eager":"lazy"}));
+  return ec(PosterViewer,{src,title,crop,eager});
+}
+function PosterViewer({src,title,crop,eager}) {
   const viewer = ot.useRef(null);
   return ec(ot.Fragment,null,
     ec("button",{type:"button",className:"poster-full",onClick:()=>viewer.current.showModal(),"aria-label":"Увеличить афишу"},
-      ec("img",{src,alt:title})),
+      ec("img",{src,alt:title,style:coverStyle(crop),loading:eager?"eager":"lazy"})),
     ec("dialog",{className:"poster-viewer",ref:viewer,"aria-label":"Афиша",onClick:()=>viewer.current.close()},
       ec("img",{src,alt:title}),ec("button",{type:"button","aria-label":"Закрыть"},ecIcon("close"))));
 }
@@ -1457,17 +1495,17 @@ function EventComments({event}) {
 
 function EcThumb({event}){
  const url=posterSource(event);
- return url?ec("img",{src:url,alt:"",width:64,height:64,className:"ec-thumb","data-kind":event.id}):
+ return url?ec("img",{src:url,alt:"",width:64,height:64,className:"ec-thumb",style:coverStyle(event.crop ?? defaultCrop(event)),"data-kind":event.id}):
    ec("span",{className:"ec-thumb ec-fallback","aria-hidden":true},ecSport(event?.sport,27))
 }
 function Gb({event:t,detail=false,eager=false}){
  const src=posterSource(t), dt=ecDate(t.startDate);
  return ec("figure",{className:"poster "+(t.poster?"custom-art ":"")+(detail?"poster-detail ":"poster-list ")+(src?"poster-photo":"poster-text"),"data-kind":t.id,"data-sport":ms.indexOf(t.sport),"data-long":t.title.length>46?"":undefined},
-   t.poster?null:src?ec("img",{src,alt:"",loading:detail||eager?"eager":"lazy",decoding:"async"}):ec(ot.Fragment,null,ec(EcLanes),ec("span",{className:"ghost-sport"},ecSport(t.sport,155))),
+   src?ec(PosterImage,{src,title:t.title,crop:t.crop ?? defaultCrop(t),eventId:detail?null:t.id,eager:detail||eager}):ec(ot.Fragment,null,ec(EcLanes),ec("span",{className:"ghost-sport"},ecSport(t.sport,155))),
    ec("div",{className:"photo-tags"},
      !detail&&ec("time",{dateTime:t.startDate,className:"date-block","aria-label":Ta(t.startDate)},ec("b",null,dt.getUTCDate()),ec("span",null,ecMonths[dt.getUTCMonth()]),ru.sort!=="date"&&ec("small",null,dt.getUTCFullYear())),
      ec("span",{className:"poster-sport"},ecSport(t.sport,17),t.sport)),
-   t.poster && ec(PosterImage,{src,title:t.title}),
+
    ec("figcaption",null,ec("div",{className:"poster-city"},ecIcon("pin",16),t.city,t.startTime && !detail && " · "+t.startTime+" мск"),
     ec(detail?"h1":"h3",{tabIndex:detail?-1:undefined},t.title),
     !detail&&ec("div",{className:"poster-meta"},ec("strong",null,jb(t.price)),
