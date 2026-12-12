@@ -1059,7 +1059,11 @@ html[data-screen="event-form"] #app .main {padding-bottom:22px}
 #app .poster-full img,#app .poster-picker img {
   display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;
 }
-#app .poster-picker input[type=range] {width:100%;accent-color:var(--accent);height:32px}
+#app .poster-picker img[role=slider] {
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#app .poster-picker img[role=slider]:active {cursor:grabbing}
+#app .poster-picker img[role=slider]:focus-visible {outline:3px solid var(--accent)}
 #app .poster-list .poster-full {cursor:pointer}
 #app .poster-full:focus-visible {outline:3px solid white;outline-offset:-3px}
 .poster-viewer {margin:auto;padding:0;border:0;background:transparent;max-width:96vw;max-height:95dvh}
@@ -1394,9 +1398,53 @@ function coverStyle(crop = 50) {
   return {objectPosition: crop + "% " + crop + "%"};
 }
 
+function CropPreview({src,crop,onMove}) {
+  const [ratio,setRatio] = ot.useState(0);
+  const drag = ot.useRef(null);
+  const horizontal = ratio > 4/3;
+  const movable = ratio > 0 && Math.abs(ratio - 4/3) > .001;
+  const coordinate = e => horizontal ? e.clientX : e.clientY;
+  const move = value => onMove(Math.round(Math.min(100,Math.max(0,value))));
+  function start(e) {
+    if (e.button !== 0 || drag.current) return;
+    const image = e.currentTarget;
+    const {width,height} = image.getBoundingClientRect();
+    const overflow = horizontal ? height*ratio-width : width/ratio-height;
+    if (overflow <= 0) return;
+    drag.current = {id:e.pointerId, origin:coordinate(e), crop, overflow};
+    image.setPointerCapture(e.pointerId);
+  }
+  function slide(e) {
+    const active = drag.current;
+    if (active?.id === e.pointerId)
+      move(active.crop - 100*(coordinate(e)-active.origin)/active.overflow);
+  }
+  function stop(e) {
+    if (drag.current?.id === e.pointerId) drag.current = null;
+  }
+  function key(e) {
+    const positions = {ArrowUp:crop-5,ArrowLeft:crop-5,ArrowRight:crop+5,ArrowDown:crop+5,Home:0,End:100};
+    if (!Object.hasOwn(positions,e.key)) return;
+    e.preventDefault();
+    move(positions[e.key]);
+  }
+  const controls = movable ? {
+    role:"slider",tabIndex:0,"aria-label":"Положение кадра",
+    "aria-orientation":horizontal?"horizontal":"vertical","aria-valuenow":crop,
+    onPointerDown:start,onPointerMove:slide,onPointerUp:stop,onPointerCancel:stop,
+    onLostPointerCapture:stop,onKeyDown:key
+  } : {};
+  return ec(ot.Fragment,null,
+    ec("img",{...controls,src,draggable:false,alt:"Предпросмотр афиши",style:coverStyle(crop),
+      onLoad:e=>setRatio(e.target.naturalWidth/e.target.naturalHeight)}),
+    movable && ec("p",{className:"field-hint"},horizontal?
+      "Перетащите фото влево или вправо, чтобы выбрать кадр.":
+      "Перетащите фото вверх или вниз, чтобы выбрать кадр."));
+}
+
 function PosterField({event,editor}) {
   const [crop,setCrop] = ot.useState(event?.crop ?? defaultCrop(event));
-  const [ratio,setRatio] = ot.useState(0);
+
   const file = ot.useRef(null);
   const input = ot.useRef(null);
   const [poster,setPoster] = ot.useState(event?.poster ?? "");
@@ -1422,16 +1470,12 @@ function PosterField({event,editor}) {
     ec("strong",null,"Афиша мероприятия"),
     ec("input",{type:"hidden",name:"poster",ref:input,value:poster,readOnly:true}),
     ec("input",{type:"file",hidden:true,ref:file,accept:"image/jpeg,image/png,image/webp",onChange:pick}),
-    preview && ec("img",{src:preview,alt:"Предпросмотр афиши",style:coverStyle(crop),
-      onLoad:e=>setRatio(e.target.naturalWidth/e.target.naturalHeight)}),
+    preview && ec(CropPreview,{key:preview,src:preview,crop,onMove:position=>{
+      if (position === crop) return;
+      Vv.flushSync(()=>setCrop(position));
+      editor.update();
+    }}),
     ec("input",{type:"hidden",name:"crop",value:crop,readOnly:true}),
-    preview && ratio>0 && Math.abs(ratio-4/3)>.001 && ec("label",null,
-      ratio>4/3?"Кадр по горизонтали":"Кадр по вертикали",
-      ec("input",{type:"range",min:0,max:100,value:crop,onChange:e=>{
-        const position = Number(e.target.value);
-        Vv.flushSync(()=>setCrop(position));
-        editor.update();
-      }})),
     ec(ti,{type:"button",variant:"secondary",size:"large",stretched:true,disabled:editor.processing,
       onClick:()=>file.current.click()},editor.processing?"Обработка…":preview?"Заменить афишу":"Загрузить афишу"),
     poster && ec(ti,{type:"button",variant:"ghost",disabled:editor.processing,onClick:()=>change("")},
