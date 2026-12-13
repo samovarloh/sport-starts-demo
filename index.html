@@ -969,13 +969,13 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 .race[data-kind="park-run"] .race-picture>img{filter:brightness(1.13)}
 .race-list .race-picture:after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(0deg,#06090cc2,transparent 42%),radial-gradient(ellipse 75% 40% at 0 100%,#06090c88,transparent)
+ background:linear-gradient(0deg,#06090cd9,#06090c94 18%,transparent 46%),radial-gradient(ellipse 95% 55% at 0 100%,#06090cb3,transparent)
 }
 .race-date{
  position:absolute;display:flex;align-items:center;gap:14px;color:#fff;z-index:1;left:var(--pad);bottom:var(--pad);
  font:600 14px/1.2 var(--copy);letter-spacing:-.005em
 }
-.race-date b{font:760 clamp(43px,12.6vw,61px)/.93 var(--titles);letter-spacing:-.064em;transform:skew(-9deg);padding-right:3px}
+.race-date b{font:760 clamp(43px,12.6vw,61px)/.93 var(--titles);letter-spacing:-.04em;transform:skew(-9deg);padding-right:3px}
 .race-date:before{content:"";order:1;width:3px;height:36px;background:var(--signal);transform:skew(-18deg)}
 .race-date>span{display:grid;gap:2px;order:2;font-weight:450}
 .race-date strong{font:680 clamp(14px,4.1vw,17px)/1.2 var(--titles);letter-spacing:-.02em}
@@ -983,9 +983,8 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 .race-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 15px;color:var(--muted);font:500 14px/1.3 var(--copy)}
 .race-meta span{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0}
 .race-meta svg{flex:none}
-#app .race :is(h1,h3){margin:7px 0 0;letter-spacing:-.044em;text-wrap:pretty;line-height:1.16;font-size:clamp(21px,5.75vw,28px);font-weight:725}
+#app .race :is(h1,h3){margin:0 0 8px;letter-spacing:-.035em;text-wrap:balance;line-height:1.18;font-size:clamp(21px,5.75vw,28px);font-weight:740}
 #app .race[data-long] :is(h1,h3){font-size:clamp(19px,5.15vw,24px);letter-spacing:-.03em}
-.race-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;margin-bottom:-6px;flex-wrap:wrap}
 .race-footer strong{font:690 17px/1.2 var(--titles);letter-spacing:-.03em;white-space:nowrap}
 #app .open-event{
  display:flex;align-items:center;gap:7px;background:transparent;border:0;min-height:44px;color:var(--accent);
@@ -1006,9 +1005,8 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 }
 /* Detail, navigation and profile */
 #app .race-detail .race-picture{border-radius:18px}
-#app .race-detail figcaption{padding:18px 2px 3px}
 #app .race-detail h1{font-size:clamp(23px,6.6vw,32px);font-weight:770}
-#app .race-detail .race-meta{color:var(--accent);font-weight:640}
+.race-meta span:first-child{color:var(--accent-strong);font-weight:600}
 #app .detail-summary .line{padding-bottom:0}
 #app .content-section{background:transparent;box-shadow:none;padding:10px 2px 14px;border-bottom:1px solid var(--border);border-radius:0}
 #app .content-section:last-child{border:0}
@@ -1033,7 +1031,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  #app .theme-line{padding:10px;gap:6px}
  .theme-switch button{padding-inline:7px;gap:4px;font-size:13px}
  #app .sport-rail{gap:18px}
- #app .race-footer strong{font-size:16px}
 }
 @media(max-width:310px){
  #app .theme-line{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -1263,13 +1260,15 @@ html[data-screen=profile] #app [data-form=profile] .max-input-shell>label{
 /* Only the lens moves between root screens. Avoid replaying an entrance on every poster. */
 html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calendar-main){animation:none}
 #app .event-card{animation:none}
-#app .catalog:has(.short-race){gap:12px}
+#app .catalog:has(.short-race){gap:0}
 #app .month-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 -7px}
 #app .month-row:first-child{margin:-6px 0 -7px}
 #app .month-row .calendar-month{margin:0;display:grid;line-height:1.2;gap:2px;letter-spacing:-.04em}
 #app .month-row .calendar-month span{font-size:13px;font-weight:450}
 #app .month-row:not(:first-child) .calendar-month{width:100%;display:flex;gap:4px;padding-block:6px}
-#app .catalog:has(.short-race) .month-row{margin-bottom:0}
+#app .catalog:has(.short-race) .month-row{margin-bottom:12px}
+#app .short-race+.month-row{margin-top:24px}
+#app .short-race+.month-row .calendar-month{padding:0}
 #app .display-switch{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;
  border-radius:99px;background:var(--glass-track);padding:3px;box-shadow:inset 0 1px 2px var(--glass-shade)
@@ -1287,41 +1286,56 @@ html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calend
 #app .race-date:before{flex:none}
 #app .race-meta span{overflow-wrap:anywhere}
 #app .race-footer{
- margin:14px 0 -3px;border-top:1px solid var(--border);padding-top:10px;
- display:flex;gap:6px 12px;align-items:center;justify-content:flex-start;
+ margin:14px 0 -4px;border-top:1px solid var(--border);padding-top:12px;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;
  color:var(--muted);font:450 13px/1.3 var(--copy)
 }
-#app .race-footer strong{color:var(--ink);font-size:17px}
-#app .race-footer :is(time,span){flex:1 1 88px}
+#app .race-footer strong{color:var(--ink);font-size:18px}
+#app .race-footer :is(time,span){grid-column:1}
 #app .race-footer button.open-event{
  background:var(--accent-soft);color:var(--accent-strong);padding:0;display:grid;place-items:center;
- border-radius:50%;min-height:34px;width:34px;height:34px;margin-left:auto
+ grid-column:2;grid-row:1/3;border-radius:50%;min-height:40px;width:40px;height:40px
 }
 #app .race{position:relative}
 #app .open-event:after{z-index:2}
 #app .race-progress{color:var(--accent-strong);font-weight:550}
 #app .race-progress.confirmed{color:#17643e}
 :root[data-appearance=dark] #app .race-progress.confirmed{color:#75dca3}
-#app .short-race{position:relative;background:var(--surface);border-radius:17px;box-shadow:var(--lift)}
-#app .open-row{
- color:inherit;display:grid;grid-template-columns:53px minmax(0,1fr);width:100%;text-align:left;
- padding:16px 16px 15px 9px;align-items:start;gap:9px;border-radius:17px;background:none;border:0
+/* A single calendar block per month, with a consistent date column. */
+#app .short-race{
+ --date-col:48px;--gutter:12px;position:relative;background:var(--surface);
+ border-radius:18px
 }
+#app .short-race:has(+.short-race){border-bottom-left-radius:0;border-bottom-right-radius:0}
+#app .short-race+.short-race{border-top-left-radius:0;border-top-right-radius:0}
+#app .short-race+.short-race:before{
+ content:"";position:absolute;inset:0 16px auto calc(2 * var(--gutter) + var(--date-col));
+ height:1px;background:var(--border);pointer-events:none
+}
+#app .open-row{
+ color:inherit;display:grid;grid-template-columns:var(--date-col) minmax(0,1fr);width:100%;text-align:left;
+ padding:16px 16px 16px var(--gutter);align-items:start;gap:var(--gutter);border-radius:inherit;background:none;border:0
+}
+#app .open-row:not(:disabled):active{background:var(--tint);transform:none}
+#app .open-row:focus-visible{outline-offset:-3px}
 .open-row>time{display:grid;justify-items:center;gap:4px;line-height:1;font-family:var(--titles)}
-.open-row>time b{font-size:28px;font-weight:770;transform:skew(-8deg);letter-spacing:-.055em}
-.open-row>time span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:690;color:var(--accent)}
-.open-row>time small{font-size:11px}
-.quick-facts{min-width:0;display:grid;gap:4px;color:var(--muted);font:400 13px/1.26 var(--copy);overflow-wrap:anywhere}
-.quick-facts strong{font:700 17px/1.18 var(--titles);color:var(--ink);letter-spacing:-.04em}
-.conditions{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;justify-content:space-between;margin-top:7px;border-top:1px solid var(--border);padding-top:9px}
+.open-row>time b{font-size:29px;font-weight:770;transform:skew(-8deg);letter-spacing:-.04em}
+.open-row>time span{font-size:12px;text-transform:uppercase;letter-spacing:.035em;font-weight:690;color:var(--accent-strong)}
+.open-row>time small{color:var(--muted);font:500 13px/1.2 var(--copy);text-transform:capitalize}
+.quick-facts{min-width:0;display:grid;gap:5px;color:var(--muted);font:400 14px/1.3 var(--copy);overflow-wrap:anywhere}
+.quick-facts strong{font:700 17px/1.22 var(--titles);color:var(--ink);letter-spacing:-.03em;text-wrap:pretty}
+.conditions{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;margin-top:3px;font-size:13px}
 .conditions b{font:675 14px/1.25 var(--titles);letter-spacing:-.02em;color:var(--ink)}
 /* Event sheet */
-#app .race-detail figcaption{padding:14px 1px 2px}
-#app .race-detail .race-meta span+span{color:var(--muted);font-weight:480}
-#app .detail-summary{gap:10px;padding-block:16px}
-#app .detail-date{font:660 15px/1.35 var(--copy)}
-#app .detail-summary .line{margin:2px 0 0;padding-top:12px}
-#app .detail-summary .cutoff{font-size:14px}
+#app .event-detail{--inset:clamp(14px,4.25vw,22px)}
+#app .race-detail figcaption{padding:18px 2px 2px}
+#app .detail-summary{gap:12px;padding:var(--inset)}
+#app .detail-date{font:660 16px/1.35 var(--copy)}
+#app .detail-date time{display:grid;gap:2px}
+#app .detail-date time span{font:450 14px/1.35 var(--copy);color:var(--muted)}
+#app .detail-summary .venue-row{text-wrap:pretty}
+#app .detail-summary .line{margin:4px 0 0;padding-top:14px;flex-wrap:wrap;gap:4px 12px}
+#app .detail-summary .cutoff{font-size:14px;text-wrap:balance}
 #app .venue-row{align-items:flex-start}
 #app .venue-row span{flex:auto;overflow-wrap:anywhere}
 /* Application stub */
@@ -1349,7 +1363,9 @@ html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calend
 @media(max-width:362px){
  #app .display-switch button svg{display:none}
  #app .month-row .calendar-month{font-size:16px}
- #app .open-row{grid-template-columns:42px minmax(0,1fr);gap:8px;padding-right:10px}
+ #app .short-race{--date-col:42px;--gutter:8px}
+ #app .open-row{padding-right:12px}
+ .quick-facts{font-size:13px}
  .quick-facts strong{font-size:16px}
  #app .ticket-head .ec-thumb{height:60px;width:54px}
 }
@@ -1377,8 +1393,10 @@ html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calend
 #app .ticket-head .badge{font-size:12px}
 #app .ticket-head .badge:before{display:none}
 #app .race-footer strong{padding-right:1px}
-#app .display-switch:before{transition:transform .26s var(--glass-curve)}
-#app .display-switch button{transition:color .18s ease-out}
+@media(prefers-reduced-motion:no-preference){
+ #app .display-switch:before{transition:transform .14s var(--glass-curve)}
+ #app .display-switch button{transition:color .12s ease-out}
+}
 #app .catalog{position:relative}
 @media(min-width:349px) and (max-width:362px){
  #app .display-switch button svg{display:block}
@@ -1979,10 +1997,10 @@ function Gb({event:t,detail=false,eager=false,application}){
   ec("div",{className:"race-picture"+(src?"":" race-placeholder"),"data-sport":ms.indexOf(t.sport)},image,
     !detail&&dateLabel),
   ec("figcaption",null,
+   ec(detail?"h1":"h3",{tabIndex:detail?-1:undefined},t.title),
    ec("div",{className:"race-meta"},
      ec("span",null,ecSport(t.sport,17),t.sport),
      ec("span",null,ecIcon("pin",16),t.city)),
-   ec(detail?"h1":"h3",{tabIndex:detail?-1:undefined},t.title),
    !detail&&ec("div",{className:"race-footer"},
      ec("strong",null,jb(t.price)),
      ec(RaceStatus,{event:t,application}),
@@ -2060,17 +2078,18 @@ function RaceStatus({event,application}){
  if(!Hc(event))return ec("span",null,"Приём завершён");
  return ec("time",{dateTime:event.deadline},cutoffText(event))
 }
+const weekdayShort=new Intl.DateTimeFormat("ru",{weekday:"short",timeZone:"UTC"});
 function SmallRace({event:t,application}){
  const date=ecDate(t.startDate);
  return ec("article",{className:"short-race"},
   ec("button",{type:"button",className:"open-row","data-action":"event","data-id":t.id},
-   ec("time",{dateTime:t.startDate,"aria-label":Ta(t.startDate)},
+   ec("time",{dateTime:t.startDate,"aria-label":Ta(t.startDate)+", "+ecWeekdays[date.getUTCDay()]},
     ec("b",null,date.getUTCDate()),ec("span",null,ecMonths[date.getUTCMonth()]),
-    ru.sort!=="date"&&ec("small",null,date.getUTCFullYear())),
+    ru.sort!=="date"&&ec("small",null,date.getUTCFullYear()),
+    ec("small",null,weekdayShort.format(date))),
    ec("span",{className:"quick-facts"},
-    ec("span",null,t.sport," · ",t.city),
     ec("strong",null,t.title),
-    ec("span",{className:"when"},ecWeekdays[date.getUTCDay()],t.startTime&&" · "+t.startTime+" мск"),
+    ec("span",null,t.sport," · ",t.city,t.startTime&&" · "+t.startTime+" мск"),
     ec("span",{className:"conditions"},ec("b",null,jb(t.price)),ec(RaceStatus,{event:t,application}))))
   )
 }
@@ -2094,8 +2113,7 @@ function G3({events,sort,onReset}){
    for(let i=0;i<Math.min(rows.length,4);i++){
      const row=rows[i];
      if(row.getBoundingClientRect().top>=innerHeight)break;
-     row.animate?.([{opacity:.55,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],
-       {duration:185,delay:i*22,easing:"cubic-bezier(.2,.72,.24,1)",fill:"backwards"})
+     row.animate?.([{opacity:.6},{opacity:1}],{duration:130,easing:"ease-out"})
    }
  },[small]);
  function view(list){
@@ -2199,15 +2217,16 @@ function Q3(){let[t,e]=(0,ot.useState)(Uv),[n,l]=(0,ot.useState)(hs),a=(0,ot.use
    app?ec(ze,{action:"application",id:app.id,stretched:true},"Открыть заявку"):
    open?ec(ze,{action:"register",id:t.id,stretched:true},"Зарегистрироваться"):null;
  const date=ecDate(t.startDate);
- const when=eventDate(t)+" · "+ecWeekdays[date.getUTCDay()].toLocaleLowerCase("ru");
+ const weekday=ecWeekdays[date.getUTCDay()];
  const venue=t.venue||t.city;
  return ec("article",{className:"event-detail"},
   ec(Gb,{event:t,detail:true}),
   ec("section",{className:"surface detail-summary"},
-    ec("div",{className:"detail-date"},ecIcon("calendar",20),ec("time",{dateTime:t.startDate},when)),
+    ec("div",{className:"detail-date"},ecIcon("calendar",20),ec("time",{dateTime:t.startDate},
+      Ta(t.startDate),ec("span",null,weekday+(t.startTime?" · "+t.startTime+" мск":"")))),
     ec("p",{className:"venue-row"},ecIcon("pin",20),ec("span",null,venue)),
     app?ec(ys,{value:app.status}):ec("p",{className:"secondary-text cutoff"},ecIcon("clock",20),
-      open?"Заявки до "+registrationEnd(t).replace(/\.$/,""):"Приём заявок завершён"),
+      open?"Заявки до "+registrationEnd(t).replace(/\.$/,"").replace(/ (г\.)/,"\u00a0$1"):"Приём заявок завершён"),
     ec("div",{className:"line"},ec("span",null,"Стартовый взнос"),ec("strong",null,jb(t.price))),
     action),
   ec("section",{className:"content-section"},ec("h2",null,"О мероприятии"),ec("p",{className:"preserve"},t.description)),
