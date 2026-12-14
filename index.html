@@ -876,7 +876,8 @@ html[data-screen="event-form"] #app .main {padding-bottom:22px}
  --ink:#f7f7f5;--muted:#b3b4ba;--canvas:#121315;--paper:#0e0f10;--surface:#1f2023;--tint:#2b2c30;
  --border:#36373b;--accent:#ff7862;--accent-strong:#ff8c77;--accent-soft:#442722;--lift:none
 }
-:root[data-host=max],:root[data-host=telegram]:not([data-insets]){--host-bar:56px}
+/* MAX already places its toolbar outside the viewport. */
+:root[data-host=telegram]:not([data-insets]){--host-bar:56px}
 html,html[data-screen=calendar]{scroll-snap-type:none;scroll-padding-block:calc(var(--inset-top) + 70px) calc(var(--inset-bottom) + 106px)}
 body{padding-left:var(--edge-left);padding-right:var(--edge-right)}
 #app .app-theme{--button-primary:#ce3521;--button-primary-contrast:#fff;--controls-active:#ce3521}
@@ -886,7 +887,7 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 #app .subbar+.main,#app .subbar+[hidden]+.main{padding-top:5px}
 #app .subbar{
  position:sticky;top:var(--inset-top);display:flex;align-items:center;min-height:60px;
- background:var(--canvas);border:0;box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas)
+ background:var(--canvas);border:0;box-shadow:none
 }
 #app .back-button{
  display:flex;align-items:center;gap:3px;min-height:44px;padding:0 16px 0 8px;
@@ -906,7 +907,12 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 #app button[class*="Button_variant_primary"]:disabled{background:var(--tint);color:var(--muted)}
 #app .badge:not(.confirmed,.checking,.awaiting){background:var(--tint);color:var(--muted)}
 /* Opening spread */
-#app .welcome{padding-top:calc(var(--inset-top) + 12px);padding-bottom:calc(var(--inset-bottom) + clamp(20px,4dvh,52px))}
+.welcome-brand{
+ grid-row:1;justify-self:start;display:flex;align-items:center;gap:8px;
+ font:800 clamp(19px,5.4vw,29px)/1 var(--titles);letter-spacing:-.055em;color:white
+}
+.welcome-brand svg{width:1.95em;height:auto;color:var(--signal)}
+#app .welcome{padding-top:calc(var(--inset-top) + clamp(16px,3.8dvh,24px));padding-bottom:calc(var(--inset-bottom) + clamp(20px,4dvh,52px))}
 #app .welcome h1{font-size:clamp(34px,min(13.9vw,8dvh),90px);font-weight:770;letter-spacing:-.06em;line-height:1}
 #app .welcome h1 em{color:white;display:inline-block;transform:skew(-10deg);padding-right:.025em}
 .finish{color:var(--signal)}
@@ -929,11 +935,16 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  #app .welcome-copy .lanes{height:65px}
  #app .welcome-actions{margin-top:16px;gap:8px}
 }
+/* Cover the whole safe area even when it exceeds the sticky header height. */
+#app :is(.calendar-header,.subbar)::before{
+ content:"";position:absolute;bottom:100%;inset-inline:0;height:var(--inset-top);
+ background:var(--canvas);pointer-events:none
+}
 /* Header, sport selection and monthly groups */
 #app .calendar-main{padding-top:7px;gap:12px}
 #app .calendar-header{
- top:var(--inset-top);min-height:56px;padding-block:6px 2px;background:var(--canvas);
- box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas)
+ top:var(--inset-top);min-height:56px;padding-block:6px;background:var(--canvas);
+ box-shadow:none
 }
 #app .calendar-header h1{font-size:clamp(29px,8.7vw,38px);font-weight:775;letter-spacing:-.055em}
 #app .glass-control{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--soft-line);border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1302,7 +1313,7 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  background:linear-gradient(180deg,var(--glass-edge),transparent 9%,transparent 94%,var(--glass-shade)),
    color-mix(in srgb,var(--canvas) 79%,transparent);
  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
- box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas),0 1px 0 var(--soft-line)
+ box-shadow:0 1px 0 var(--soft-line)
 }
 #app .subbar .back-button{margin-left:0;font:560 15px/1.2 var(--copy)}
 #app .search-toolbar .search-close{color:var(--ink)}
@@ -2245,6 +2256,9 @@ function ou(demo,start,message=""){
    ec("div",{className:"cover-image","aria-hidden":true},ec("picture",null,
      ec("source",{media:"(min-aspect-ratio: 6/5)",srcSet:Bv.get("park-run")}),
      ec("img",{src:Bv.get("pool-cup"),alt:"",fetchPriority:"high"}))),
+   ec("div",{className:"welcome-brand"},
+     ec("svg",{viewBox:"0 0 132 81",fill:"currentColor","aria-hidden":true},
+       ec("path",{d:"M124.599 18.6924H99.9248L95.4834 29.9082H113.504L106.103 48.6006H88.082L82.6553 62.3066H107.326L99.9248 80.999H75.2529V81L55.5146 80.999H28.9863C23.8767 80.999 19.7346 76.8148 19.7344 71.6533C19.7344 66.4917 23.8766 62.3067 28.9863 62.3066H62.917L68.3438 48.6006H53.668C48.5582 48.6006 44.416 44.4156 44.416 39.2539C44.4161 34.0923 48.5582 29.9082 53.668 29.9082H74.6387C75.0043 29.9082 75.3652 29.931 75.7197 29.9727L80.1875 18.6924H73.4023C68.2926 18.6924 64.1504 14.5074 64.1504 9.3457C64.1506 4.18416 68.2927 0 73.4023 0H132L124.599 18.6924Z M31.457 29.9082C36.5668 29.9082 40.7089 34.0923 40.709 39.2539C40.709 44.4156 36.5668 48.6006 31.457 48.6006H9.25195C4.14223 48.6005 0 44.4156 0 39.2539C6.12252e-05 34.0923 4.14227 29.9083 9.25195 29.9082H31.457Z M51.1914 0C56.3011 0 60.4432 4.18416 60.4434 9.3457C60.4434 14.5074 56.3012 18.6924 51.1914 18.6924H28.9863C23.8766 18.6923 19.7344 14.5074 19.7344 9.3457C19.7346 4.1842 23.8767 6.4039e-05 28.9863 0H51.1914Z"})),"e-Champs"),
    ec("div",{className:"welcome-copy"},ec(EcLanes),
      ec("h1",null,"Найди свой",ec("br"),ec("em",null,"старт"),ec("span",{className:"finish","aria-hidden":true},".")),
      ec("p",null,"Выбирай соревнования, подавай заявки или проводи свои старты.")),
@@ -2622,7 +2636,7 @@ function Yv({id:t,label:e,value:n,options:l,open:a,onToggle:i,onClose:u,onChange
  },[filters,expanded]);
  ot.useLayoutEffect(()=>{
    function update(){
-    if(ie.name==="calendar")header.current.toggleAttribute("data-scrolled",window.scrollY>56)
+    if(ie.name==="calendar")header.current.toggleAttribute("data-scrolled",window.scrollY>8)
    }
    update();
    window.addEventListener("scroll",update,{passive:true});
