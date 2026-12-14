@@ -504,7 +504,6 @@ html[data-screen="search"] :is(.topbar, .calendar-header) { visibility: hidden; 
 #app h2{letter-spacing:-.034em;font-weight:710}
 #app :is(.frame,.topbar){padding-inline:var(--side)}
 #app .main{grid-template-columns:minmax(0,1fr);padding-block:15px calc(110px + env(safe-area-inset-bottom));gap:18px}
-#app .main:not(.calendar-main),.search-results{animation:ecEnter .32s var(--ease)}
 @keyframes ecEnter{from{opacity:0;transform:translateY(7px)}}
 #app .glass{
  background:var(--surface);
@@ -527,16 +526,16 @@ html[data-screen=welcome] #app,html[data-screen=welcome] #app .app-theme{backgro
  min-height:100dvh;gap:0;justify-items:stretch;align-items:start;overflow:hidden;background:#090c12;color:#fff;text-align:left}
 .cover-image,.cover-image:after,.cover-image picture,.cover-image img{position:absolute;inset:0;width:100%;height:100%}
 .cover-image{z-index:-2;overflow:hidden}
-.cover-image img{object-fit:cover;object-position:58% 20%;animation:ecPhoto 1.15s var(--ease) both}
+.cover-image img{object-fit:cover;object-position:58% 20%;animation:ecPhoto .62s var(--ease) both}
 .cover-image:after{content:"";background:linear-gradient(180deg,#050c15ac,transparent 21%,transparent 35%,#060b1155 49%,#080d13ec 73%,#090c12 94%)}
-@keyframes ecPhoto{from{transform:scale(1.055);opacity:.5}}
-#app .welcome-copy{position:relative;grid-row:3;gap:clamp(13px,2.4dvh,22px);animation:ecEnter .6s .1s var(--ease) both}
+@keyframes ecPhoto{from{transform:scale(1.025);opacity:.72}}
+#app .welcome-copy{position:relative;grid-row:3;gap:clamp(13px,2.4dvh,22px);animation:ecEnter .36s var(--ease) both}
 #app .welcome h1{font-size:clamp(35px,min(13.8vw,7.6dvh),98px);font-weight:810;line-height:.98;letter-spacing:-.049em;color:white;text-wrap:initial}
 .welcome h1 em{font-style:normal;color:var(--signal)}
 .lanes{position:absolute;pointer-events:none;left:0;width:100%;height:auto;color:#ff593e}
 .welcome-copy .lanes{width:130vw;left:-18vw;bottom:100%;height:clamp(95px,17vh,220px);opacity:.88;z-index:-1;transform:rotate(-6deg)}
 #app .welcome-copy p{margin:0;max-width:35ch;color:#e1e4eb;font-size:clamp(15px,4.1vw,19px);line-height:1.45;letter-spacing:-.01em;text-wrap:pretty}
-#app .welcome-actions{grid-row:4;width:min(100%,416px);margin-top:clamp(24px,4dvh,52px);animation:ecEnter .65s .16s var(--ease) both}
+#app .welcome-actions{grid-row:4;width:min(100%,416px);margin-top:clamp(24px,4dvh,52px);animation:ecEnter .36s .045s var(--ease) both}
 #app .welcome-start{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 23px;border:0;min-height:60px;line-height:1.15;
  background:#ff593e;color:#160f0c;font:720 16px/1.3 var(--titles);letter-spacing:-.026em;box-shadow:0 6px 30px #ff50341a}
 #app .welcome-start svg{transition:transform .26s var(--ease)}
@@ -575,7 +574,7 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
 .current-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .current-filters button{background:var(--accent-soft);color:var(--accent-strong);border:none;overflow-wrap:anywhere;max-width:100%}
 .current-filters svg{flex:none}
-#app .filter-options{gap:16px;animation:ecEnter .28s var(--ease);grid-template-columns:minmax(0,1fr)}
+#app .filter-options{gap:16px;grid-template-columns:minmax(0,1fr)}
 #app .filter-options[hidden]{display:none}
 .filter-intro{display:flex;align-items:center;justify-content:space-between}
 .reset-filter{border:0;background:transparent;color:var(--accent);padding:0 4px;min-height:36px}
@@ -821,7 +820,7 @@ html[data-screen=search] .calendar-main :is(.sport-rail,.current-filters){visibi
 html[data-screen="event-form"] #app:has(.editor[data-keyboard],.editor :is(input,textarea):focus) .mobile-tabs {display:none}
 html:has(.exit-dialog[open]) {overflow:hidden}
 @media (prefers-reduced-motion:no-preference) {
-  #app .exit-dialog[open],#app .edit-notice,#app .toast:not([hidden]) {animation:edit-appear .18s ease-out}
+  #app .edit-notice {animation:edit-appear .18s ease-out}
   #app [data-form="event"] button[type="submit"] {transition:opacity .16s,transform .16s}
   #app [data-form="event"] button[type="submit"]:enabled:active {transform:scale(.98)}
   @keyframes edit-appear {from {opacity:0;transform:translateY(6px)}}
@@ -917,7 +916,7 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 #app .welcome-start{border-radius:15px;min-height:56px;background:#ff6043;box-shadow:none;padding-inline:20px}
 #app .welcome-actions .entry-message{color:#c3c6cc;text-wrap:balance;font-size:12px;line-height:1.4}
 #app .welcome-copy .lanes{bottom:calc(100% - 5px);height:clamp(70px,13dvh,160px);opacity:.83}
-#app .welcome-copy .lanes path{stroke-dasharray:1;animation:draw-lane .86s var(--ease) both}
+#app .welcome-copy .lanes path{stroke-dasharray:1;animation:draw-lane .5s var(--ease) both}
 @keyframes draw-lane{from{stroke-dashoffset:1}}
 @media(min-aspect-ratio:6/5){
  #app .welcome h1{font-size:clamp(40px,min(7.7vw,12dvh),116px)}
@@ -1025,8 +1024,7 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  border:0;color:var(--muted);border-radius:10px
 }
 .theme-switch button[aria-pressed=true]{color:var(--ink);font-weight:660}
-.theme-switch [aria-pressed=true] svg{color:var(--accent);animation:theme-turn .32s var(--ease)}
-@keyframes theme-turn{from{transform:rotate(-26deg) scale(.8)}}
+.theme-switch [aria-pressed=true] svg{color:var(--accent);transform-origin:center}
 @media(max-width:365px){
  #app .theme-line{padding:10px;gap:6px}
  .theme-switch button{padding-inline:7px;gap:4px;font-size:13px}
@@ -1047,7 +1045,9 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  html,#app,#app .app-theme,#app .theme-line,#app :is(.surface,.mobile-tabs,.max-input-shell,.theme-switch,.calendar-header){
   transition:background-color .2s ease-out,color .2s ease-out,border-color .2s ease-out
  }
- #app .poster-viewer[open]{animation:ecEnter .2s var(--ease)}
+ #app .poster-viewer[open] img{animation:poster-in .225s var(--ease)}
+ #app .poster-viewer[open]::backdrop{animation:glass-veil .18s ease-out}
+ @keyframes poster-in{from{opacity:.55;transform:scale(.955)}}
 }
 @media(prefers-reduced-motion:reduce){
  html,#app *,#app ::before,#app ::after{animation:none!important;transition:none!important}
@@ -1057,8 +1057,6 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
 #app .race-list .race-picture{z-index:0}
 #app .race-detail .race-picture>button{height:100%}
 #app .race-detail .race-picture img{width:100%;height:100%;object-fit:cover}
-html[data-screen=event] #app .main:not(.calendar-main){animation:none}
-#app .race-detail figcaption,#app .race-detail~section{animation:ecEnter .28s var(--ease)}
 #app .race-list .race-picture img{pointer-events:none}
 #app .race-list:has(.open-event:active) .race-picture img{transform:scale(1.015)}
 #app .search-list .search-date{color:var(--accent-strong)}
@@ -1422,8 +1420,6 @@ html[data-screen=profile] #app [data-form=profile] .max-input-shell{min-height:0
 html[data-screen=profile] #app [data-form=profile] .max-input-shell>label{
  min-height:clamp(44px,(100dvh - var(--inset-top) - var(--inset-bottom) - 420px) / 6,50px)
 }
-/* Only the lens moves between root screens. Avoid replaying an entrance on every poster. */
-html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calendar-main){animation:none}
 #app .event-card{animation:none}
 #app .catalog:has(.short-race){gap:0}
 #app .month-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 -7px}
@@ -1569,6 +1565,34 @@ html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calend
 @media(min-width:316px) and (max-width:348px){
  #app .month-row .calendar-month{font-size:15px}
  #app .display-switch button{padding-inline:6px}
+}
+/* Transient feedback stays local to the changed control. */
+#app{overflow-x:clip}
+@media(prefers-reduced-motion:no-preference){
+ #app .search-results{animation:ecEnter .2s var(--ease)}
+ #app .search-results .empty,#app .archive[open]>.record-list,
+ #app .field-error:not(:empty),#app .form-message:not(:empty){animation:flow-reveal .16s ease-out}
+ #app .filter-options{animation:flow-open .215s var(--ease);transform-origin:top center}
+ #app .filter-done span{font-variant-numeric:tabular-nums}
+ #app :is(.max-input-shell,.max-textarea,.filter-picker-trigger,.discussion textarea){
+   transition:box-shadow .16s ease-out,background-color .18s ease-out,border-color .16s ease-out
+ }
+ #app :is(.filter-done,.search-result,.ticket-foot button,.edit-participant,button[class*="Button_size_large"]){
+   transition:transform .19s var(--glass-settle),background-color .16s,color .16s,opacity .16s
+ }
+ #app :is(.filter-done,.search-result,.ticket-foot button,.edit-participant,button[class*="Button_size_large"]):enabled:active{
+   transition-duration:.095s;transform:scale(.982)
+ }
+ #app .event-card{transition:transform .19s var(--glass-settle)}
+ #app .event-card:has(.open-event:active){transition-duration:.1s}
+ #app .toast:not([hidden]){animation:flow-toast 3.5s linear}
+ @keyframes flow-toast{
+   0%{opacity:0;translate:0 7px;animation-timing-function:var(--ease)}
+   6%,95%{opacity:1;translate:0 0}
+   100%{opacity:0;translate:0 3px}
+ }
+ @keyframes flow-open{from{opacity:.55;transform:translateY(-5px) scale(.99)}}
+ @keyframes flow-reveal{from{opacity:.55;transform:translateY(3px)}}
 }
 </style>
 </head>
@@ -1781,7 +1805,53 @@ function Y3() {
     }))
   };
 }
-function su(name,id,scroll=0,enterSearch=false) {
+// Route changes are synchronous. Animate only the destination, after restoring
+// focus and scroll, so a second tap or the host Back button can interrupt it.
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+const easeOut="cubic-bezier(.2,.76,.24,1)";
+let pageMotion;
+function reveal(node,from,duration){
+ if(!node?.animate||reduceMotion.matches)return;
+ return node.animate([from,{opacity:1,transform:"none"}],{duration,easing:easeOut});
+}
+function enterPage(mode,origin,returnCard){
+ const main=ba.querySelector("main:not([hidden])");
+ if(!main||reduceMotion.matches)return;
+ const calendar=main.classList.contains("calendar-main");
+ const content=calendar?main.querySelector(".catalog"):main;
+ if(mode==="tab"){
+   pageMotion=reveal(content,{opacity:.68},135);
+   return;
+ }
+ if(mode==="start"){
+   pageMotion=reveal(main,{opacity:.28,transform:"translateY(12px)"},270);
+   return;
+ }
+ // Carry the poster and its caption together. A long jump from a partially
+ // visible card should never sweep the entire screen.
+ const target=returnCard||main.querySelector(".race-detail .race-picture");
+ if(origin&&target){
+   const end=target.getBoundingClientRect();
+   if(origin.bottom>0&&origin.top<innerHeight&&end.bottom>0&&end.top<innerHeight){
+     const delta=origin.top-end.top;
+     const limit=returnCard?12:64;
+     const dy=Math.max(-limit,Math.min(limit,delta*(returnCard ? .12 : .52)));
+     pageMotion=reveal(content,{opacity:returnCard ? .76 : .56,transform:"translateY("+dy+"px)"},returnCard?190:265);
+     return;
+   }
+ }
+ const back=mode==="back";
+ if(calendar){
+   pageMotion=reveal(content,{opacity:.78},145);
+ }else{
+   const distance=back?-12:20;
+   pageMotion=reveal(main,{opacity:.58,transform:"translateX("+distance+"px)"},back?195:235);
+ }
+}
+function su(name,id,scroll=0,mode="forward") {
+ pageMotion?.cancel();
+ pageMotion=undefined;
+ const enterSearch=mode==="search";
  const toast=ba.querySelector("#toast");
  if(toast){clearTimeout(Hb);toast.hidden=true}
  const opening=ie.name==="calendar"&&name==="event";
@@ -1789,7 +1859,7 @@ function su(name,id,scroll=0,enterSearch=false) {
  const eventId=returning?ie.id:id;
  const card=()=>Array.from(ba.querySelectorAll(".calendar-main [data-action=event]")).find(b=>b.dataset.id===eventId);
  const picture=fromList=>fromList?card()?.closest(".event-card")?.querySelector(".race-picture"):ba.querySelector(".race-detail .race-picture");
- const move=(opening||returning)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const move=(opening||returning)&&mode!=="tab"&&!reduceMotion.matches;
  const origin=move&&picture(opening)?.getBoundingClientRect();
  Object.assign(ie,{name,id});
  ni();
@@ -1802,20 +1872,28 @@ function su(name,id,scroll=0,enterSearch=false) {
  window.scrollTo(0,scroll);
  const focus=(returning&&card())||ba.querySelector(".main:not([hidden]) h1");
  focus?.focus({preventScroll:true});
- // Reuse the image position across the two layouts. Never delay navigation or scroll restoration.
- if(!origin||origin.bottom<0||origin.top>innerHeight)return;
- const target=picture(returning);
- if(!target?.animate)return;
- const end=target.getBoundingClientRect();
- const dy=(origin.top-end.top)*(returning ? .12 : 1);
- if(Math.abs(origin.top-end.top)>innerHeight*.6||end.bottom<0||end.top>innerHeight)return;
- target.animate([{transform:"translateY("+dy+"px)",borderRadius:"18px"},{transform:"translateY(0)"}],
-   {duration:285,easing:"cubic-bezier(.22,.78,.22,1)"});
+ enterPage(mode,origin,returning&&picture(true));
 }
-function Db(t,e){let n=ie.name==="search"?ba.querySelector(".search-results")?.scrollTop:window.scrollY;Hl.push({...ie,scroll:n}),t==="search"&&(Uv="",hs={...ru}),su(t,e,0,t==="search")}function Xb(t){if (guardEventExit(()=>Xb(t))) return;Hl.length=0,su(t)}function Xv(){
+function Db(t,e){
+ const scroll=ie.name==="search"?ba.querySelector(".search-results")?.scrollTop:window.scrollY;
+ Hl.push({...ie,scroll});
+ if(t==="search"){Uv="";hs={...ru}}
+ su(t,e,0,t==="search"?"search":"forward")
+}
+function Xb(t){
+ if(guardEventExit(()=>Xb(t)))return;
+ Hl.length=0;
+ su(t,undefined,0,"tab")
+}
+function Xv(){
  const viewer = document.querySelector(".poster-viewer[open]");
  if (viewer) { viewer.close(); return; }
- if (guardEventExit(Xv)) return;let t=Hl.pop()??{name:"calendar"},e=ie.name==="search";su(t.name,t.id,t.scroll),e&&t.name==="calendar"&&ba.querySelector('[data-action="search"]')?.focus({preventScroll:!0})}function qv(t){return et.managedEvents.find(e=>e.id===t)??et.calendar.find(e=>e.id===t)}var Bb=[["calendar","Старты","calendar"],["applications","\u041C\u043E\u0438 \u0437\u0430\u044F\u0432\u043A\u0438","clipboard"],["profile","\u041F\u0440\u043E\u0444\u0438\u043B\u044C","user"]];
+ if(guardEventExit(Xv))return;
+ const prev=Hl.pop()??{name:"calendar"},closingSearch=ie.name==="search";
+ su(prev.name,prev.id,prev.scroll,"back");
+ if(closingSearch&&prev.name==="calendar")ba.querySelector('[data-action="search"]')?.focus({preventScroll:true})
+}
+function qv(t){return et.managedEvents.find(e=>e.id===t)??et.calendar.find(e=>e.id===t)}var Bb=[["calendar","Старты","calendar"],["applications","\u041C\u043E\u0438 \u0437\u0430\u044F\u0432\u043A\u0438","clipboard"],["profile","\u041F\u0440\u043E\u0444\u0438\u043B\u044C","user"]];
 // The dock uses native backdrop blur. On Chromium a small displacement map
 // bends the blurred image near the curved rim. The labels stay outside the filter.
 function dockMap(width,height){
@@ -2061,6 +2139,7 @@ function EcTheme(){
    ecSetTheme(mode);
    Vb(ecThemeKey,mode);
    ni();
+   reveal(ref.current?.querySelector('[aria-pressed="true"] svg'),{opacity:.7,transform:"rotate(-18deg) scale(.9)"},205);
    try{
      if(Lv(ecThemeKey)!==mode)ol("Тема изменена только до закрытия приложения.");
    }catch{ol("Не удалось запомнить тему на устройстве.")}
@@ -2235,6 +2314,13 @@ function EventComments({event}) {
   const [sending,setSending] = ot.useState(false);
   const [error,setError] = ot.useState("");
   const comments = event.comments || [];
+  const thread=ot.useRef(null),previousCount=ot.useRef(comments.length);
+  ot.useLayoutEffect(()=>{
+    if(comments.length>previousCount.current){
+      reveal(thread.current.lastElementChild,{opacity:.5,transform:"translateY(6px)"},195);
+    }
+    previousCount.current=comments.length
+  },[comments.length]);
   async function send(e) {
     e.preventDefault();
     if (Rn || !text.trim()) return;
@@ -2252,7 +2338,7 @@ function EventComments({event}) {
   return ec("section",{className:"surface content-section discussion"},
     ec("h2",null,"Комментарии ",ec("span",{className:"counter"},comments.length)),
     ec("p",{className:"secondary-text"},"Демо · Комментарии видны только на этом устройстве."),
-    ec("div",{"aria-live":"polite"},comments.map(item=>ec("article",{key:item.id},
+    ec("div",{ref:thread,"aria-live":"polite"},comments.map(item=>ec("article",{key:item.id},
       ec("strong",null,item.author),
       ec("time",null,new Date(item.createdAt).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})),
       ec("p",{className:"preserve"},item.text)))),
@@ -2312,7 +2398,8 @@ function EcRail({options,selected,change}){
  const left=active.offsetLeft, right=left+active.offsetWidth;
  el.style.setProperty("--track-x",left+"px");
  el.style.setProperty("--track-width",active.offsetWidth+"px");
- if(left<el.scrollLeft+8||right>el.scrollLeft+el.clientWidth-8)el.scrollLeft=left-el.clientWidth/2+active.offsetWidth/2;
+ if(left<el.scrollLeft+8||right>el.scrollLeft+el.clientWidth-8)
+   el.scrollTo({left:left-el.clientWidth/2+active.offsetWidth/2,behavior:reduceMotion.matches?"auto":"smooth"});
  },[selected,width]);
  return ec("div",{ref:rail,className:"sport-rail",role:"group","aria-label":"Вид спорта"},options.map(s=>ec("button",{key:s,type:"button","aria-pressed":selected===s,
  onClick:()=>change("sport",s),className:"sport-chip"},s&&ecSport(s,19),s||"Все")))
@@ -2444,6 +2531,19 @@ function Yv({id:t,label:e,value:n,options:l,open:a,onToggle:i,onClose:u,onChange
  const [expanded,expand]=ot.useState(false);
  const [picker,pick]=ot.useState(null);
  const header=ot.useRef(null);
+ const catalog=ot.useRef(null);
+ const lastFilters=ot.useRef(filters);
+ const wasExpanded=ot.useRef(expanded);
+ ot.useLayoutEffect(()=>{
+   // Reconcile the list once on filter changes, never on a background refresh.
+   const changed=lastFilters.current!==filters||wasExpanded.current;
+   lastFilters.current=filters;
+   wasExpanded.current=expanded;
+   if(!expanded&&changed){
+     const motion=reveal(catalog.current,{opacity:.66,transform:"translateY(4px)"},145);
+     return ()=>motion?.cancel()
+   }
+ },[filters,expanded]);
  ot.useLayoutEffect(()=>{
    function update(){
     if(ie.name==="calendar")header.current.toggleAttribute("data-scrolled",window.scrollY>56)
@@ -2496,7 +2596,7 @@ function Yv({id:t,label:e,value:n,options:l,open:a,onToggle:i,onClose:u,onChange
    ec("div",{className:"chips","aria-label":"Виды спорта"},["",...ms].map(f=>ec(ti,{key:f,size:"small",type:"button",
     variant:sport===f?"primary":"secondary","aria-pressed":sport===f,onClick:()=>change("sport",f)},f||"Все виды"))),
    ec("button",{type:"button",className:"filter-done",onClick:()=>showFilters(false)},"Показать результаты",ec("span",null,items.length))),
-  ec("section",{className:"catalog",id:"results","aria-label":"Каталог соревнований","aria-live":"polite"},
+  ec("section",{ref:catalog,className:"catalog",id:"results","aria-label":"Каталог соревнований","aria-live":"polite"},
    ec(G3,{events:items,sort,onReset:reset})))
 }
 function Q3(){let[t,e]=(0,ot.useState)(Uv),[n,l]=(0,ot.useState)(hs),a=(0,ot.useRef)(null),i=(0,ot.useRef)(null),u=(0,ot.useRef)(null),c=(0,ot.useRef)(null);(0,ot.useLayoutEffect)(()=>{let f=window.visualViewport,s=a.current,v=()=>{s.style.setProperty("--search-height",f.height+"px"),s.style.setProperty("--search-top",f.offsetTop+"px")};f&&(v(),f.addEventListener("resize",v),f.addEventListener("scroll",v));let b=Hv;if(Hv=void 0,b&&!matchMedia("(prefers-reduced-motion: reduce)").matches){let g=i.current.getBoundingClientRect(),S=Math.max(0,Math.min(b.left-g.left,g.width-b.width)),_=g.width-S-b.width,h=b.top+(b.height-g.height)/2-g.top;i.current.animate([{clipPath:`inset(0 ${_}px 0 ${S}px round 999px)`,transform:`translateY(${h}px)`},{clipPath:"inset(-5px round 999px)",transform:"none"}],{duration:310,easing:"cubic-bezier(.2,.8,.2,1)"})}return()=>{f?.removeEventListener("resize",v),f?.removeEventListener("scroll",v)}},[]);let r=f=>{Uv=f,e(f),c.current.scrollTop=0},o=Qb(t,n),m=!!(n.city||n.sport);return(0,d.jsxs)("section",{className:"search-panel",role:"dialog","aria-modal":"true",ref:a,"aria-labelledby":"search-title",onKeyDown:f=>{if(f.key==="Escape"&&(f.preventDefault(),Xv()),f.key==="Enter"&&f.target===u.current&&(f.preventDefault(),f.target.blur()),f.key==="Tab"){let s=Array.from(c.current.querySelectorAll("button")).at(-1)??c.current;f.shiftKey&&f.target===u.current&&(f.preventDefault(),s.focus()),!f.shiftKey&&f.target===s&&(f.preventDefault(),u.current.focus())}},children:[(0,d.jsxs)("div",{className:"search-toolbar",role:"search",children:[(0,d.jsx)("h1",{className:"visually-hidden",id:"search-title",tabIndex:-1,children:"\u041F\u043E\u0438\u0441\u043A \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0439"}),(0,d.jsxs)("div",{className:"glass-input",ref:i,children:[(0,d.jsx)(yn,{name:"search"}),(0,d.jsx)("input",{ref:u,id:"search",type:"search","aria-label":"\u041F\u043E\u0438\u0441\u043A \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0439",placeholder:"\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0433\u043E\u0440\u043E\u0434, \u0441\u043F\u043E\u0440\u0442",enterKeyHint:"search",autoComplete:"off",value:t,onChange:f=>r(f.currentTarget.value)}),t&&(0,d.jsx)("button",{className:"search-clear",type:"button","aria-label":"\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441",onPointerDown:f=>f.preventDefault(),onClick:()=>{r(""),u.current.focus()},children:(0,d.jsx)(yn,{name:"close",size:16})})]}),(0,d.jsx)("button",{className:"glass-control search-close",onPointerDown:liftGlass,type:"button","data-action":"back","aria-label":"\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u0438\u0441\u043A",children:(0,d.jsx)(yn,{name:"close",size:22})})]}),(0,d.jsxs)("div",{className:"search-results",ref:c,role:"region","aria-label":"\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043F\u043E\u0438\u0441\u043A\u0430",tabIndex:0,children:[(0,d.jsxs)("p",{className:"search-summary","aria-live":"polite",children:[ec("strong",null,t.trim()?"Результаты":"Мероприятия",ec("span",{className:"counter"},o.length)),m&&(0,d.jsx)("span",{children:[n.city,n.sport].filter(Boolean).join(" \xB7 ")})]}),o.length?(0,d.jsx)("ul",{className:"search-list",children:o.map(f=>ec("li",{key:f.id},ec(EcSearchRow,{event:f})))}):(0,d.jsx)(Yc,{glyph:"search",title:"\u041C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B",description:"\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0433\u043E\u0440\u043E\u0434 \u0438\u043B\u0438 \u0432\u0438\u0434 \u0441\u043F\u043E\u0440\u0442\u0430.",children:m&&(0,d.jsx)(ti,{variant:"secondary",type:"button",onClick:()=>{hs={...n,city:"",sport:""},l(hs)},children:"\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0444\u0438\u043B\u044C\u0442\u0440\u044B"})})]})]})}function Kb({event:t}){
@@ -2530,7 +2630,7 @@ var Gv=(0,ot.createContext)({});function Z3({id:t,name:e,value:n="",label:l,opti
    s.inert = true;
    await new Promise(resolve => setTimeout(resolve, 180));
  }
- let _=await ps(t,S);t==="register"&&(su("application",_),Yb.textContent="\u0417\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430."),t==="profile"&&(ni(),ol("\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D.")),t==="organization"&&(su("manage"),ol("\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044F \u0441\u043E\u0437\u0434\u0430\u043D\u0430.")),t==="event"&&(Hl.at(-1)?.name==="manage-event"&&Hl.pop(),su("manage-event",_),ol(!demoStorage ? "Сохранено только до закрытия приложения" : eventEditor.published ? "Изменения сохранены" : "Черновик сохранён."))}
+ let _=await ps(t,S);t==="register"&&(su("application",_),Yb.textContent="\u0417\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430."),t==="profile"&&(ni(),ol("\u041F\u0440\u043E\u0444\u0438\u043B\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D.")),t==="organization"&&(su("manage"),ol("\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044F \u0441\u043E\u0437\u0434\u0430\u043D\u0430.")),t==="event"&&(Hl.at(-1)?.name==="manage-event"&&Hl.pop(),su("manage-event",_,0,"back"),ol(!demoStorage ? "Сохранено только до закрытия приложения" : eventEditor.published ? "Изменения сохранены" : "Черновик сохранён."))}
 catch(_){u(_ instanceof _t?_.message:"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.")}finally{if(eventEditor)s.inert=false;Rn=!1,r(!1)}}return(0,d.jsx)(Gv.Provider,{value:{...l,pending:c,message:i},children:(0,d.jsx)("form",{className:"workflow editor",ref:eventEditor?.form,onInputCapture:eventEditor?.update,onChangeCapture:eventEditor?.update,"aria-busy":c,"data-form":t,"data-id":e,noValidate:!0,onSubmit:m,onBlur:f=>o(f.target,!0),onInput:f=>o(f.target,!1),children:n})})}function Ib({profile:t}){return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ue,{name:"fullName",label:"\u0424\u0418\u041E",value:t.fullName,maxLength:120,autoComplete:"name"}),(0,d.jsx)(Ue,{name:"phone",label:"\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430",type:"tel",value:t.phone,maxLength:32,autoComplete:"tel",inputMode:"tel",placeholder:"+7 900 000-00-00",hint:"\u0421 \u043A\u043E\u0434\u043E\u043C \u0441\u0442\u0440\u0430\u043D\u044B"}),typeof window.WebApp?.requestContact=="function"&&!et.demo&&(0,d.jsx)(ze,{action:"contact",variant:"secondary",children:"\u041F\u043E\u0434\u0441\u0442\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u043C\u0435\u0440 \u0438\u0437 MAX"}),(0,d.jsx)(Ue,{name:"email",label:"\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u043D\u0430\u044F \u043F\u043E\u0447\u0442\u0430",type:"email",value:t.email,maxLength:160,autoComplete:"email",inputMode:"email",placeholder:"name@example.ru"}),(0,d.jsx)(Ue,{name:"birthDate",label:"\u0414\u0430\u0442\u0430 \u0440\u043E\u0436\u0434\u0435\u043D\u0438\u044F",type:"date",value:t.birthDate,min:"1900-01-01",max:Bl(),autoComplete:"bday"})]})}function Jb({fee:t,checked:e,onChange:n,name:l,id:a}){return(0,d.jsxs)("div",{className:"insurance",children:[(0,d.jsx)(mv,{name:l,"data-id":a,checked:e,onChange:n,label:"\u0421\u0442\u0440\u0430\u0445\u043E\u0432\u043A\u0430",caption:"\u0414\u043E\u0431\u0440\u043E\u0432\u043E\u043B\u044C\u043D\u0430\u044F"}),(0,d.jsx)("strong",{children:Sa(t)})]})}// A saved participant can review the application before choosing to edit.
 function ParticipantPanel({profile,personal=false}){
  const [editing,show]=ot.useState(null);
@@ -2539,7 +2639,10 @@ function ParticipantPanel({profile,personal=false}){
  const complete=registered(profile);
  const review=complete&&!edit;
  ot.useLayoutEffect(()=>{
-   if(edit)fields.current?.querySelector("input")?.focus({preventScroll:true})
+   if(edit){
+     fields.current?.querySelector("input")?.focus({preventScroll:true});
+     reveal(fields.current,{opacity:.58,transform:"translateY(-4px)"},175);
+   }
  },[edit]);
  const form=ec(ot.Fragment,null,
    review?ec(ot.Fragment,null,
@@ -2560,6 +2663,17 @@ function ParticipantPanel({profile,personal=false}){
  return ec("section",{className:"surface form-section","aria-label":"Данные участника"},
    personal&&!review?ec(bs,{action:"profile"},form):form)
 }
+// Keep the live amount mounted. Only animate an actual price change.
+function TotalAmount({value,id}){
+ const ref=ot.useRef(null),previous=ot.useRef(value);
+ ot.useLayoutEffect(()=>{
+   if(previous.current===value)return;
+   previous.current=value;
+   const motion=reveal(ref.current,{opacity:.5,transform:"translateY(4px)"},180);
+   return ()=>motion?.cancel()
+ },[value]);
+ return ec("strong",{ref,id,"aria-live":"polite"},Sa(value))
+}
 function K3({event:t}){
  const fee=et.insuranceFee;
  const [insured,select]=ot.useState(!!fee);
@@ -2573,7 +2687,7 @@ function K3({event:t}){
        ec("div",{className:"line"},ec("span",null,"Взнос"),ec("strong",null,Sa(t.price))),
        !!fee&&ec(Jb,{name:"insurance",fee,checked:insured,onChange:e=>select(e.target.checked)}),
        ec("div",{className:"line total"},ec("span",null,"Итого"),
-        ec("strong",{id:"total","aria-live":"polite"},Sa(t.price+(insured?fee:0)))),
+        ec(TotalAmount,{id:"total",value:t.price+(insured?fee:0)})),
        ec(gs,null,"Отправить заявку"))))
 }
 function EntryTicket({application:a,past}){
@@ -2609,7 +2723,7 @@ function kb(){
     description:"Выберите старт в календаре. Здесь появятся ваша заявка и статус участия."},
     ec(ze,{action:"home",id:"calendar"},"Открыть календарь")))
 }
-function I3({application:t}){if(!t)return(0,d.jsx)(kb,{});let e=qv(t.eventId)?.isMine,n=et.demo&&t.status==="awaiting"&&!e,l=et.demo?"\u0422\u0435\u0441\u0442\u043E\u0432\u044B\u0439 \u043F\u043B\u0430\u0442\u0451\u0436 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044E. \u0414\u0435\u043D\u044C\u0433\u0438 \u043D\u0435 \u0441\u043F\u0438\u0441\u044B\u0432\u0430\u044E\u0442\u0441\u044F.":"\u041E\u043D\u043B\u0430\u0439\u043D-\u043E\u043F\u043B\u0430\u0442\u0430 \u043F\u043E\u043A\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430.";t.status==="confirmed"?l="\u0412\u0430\u0448\u0430 \u0437\u0430\u044F\u0432\u043A\u0430 \u043F\u0440\u0438\u043D\u044F\u0442\u0430 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440\u043E\u043C \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438.":t.status==="checking"?l="\u0421\u0442\u0430\u0442\u0443\u0441 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043F\u043B\u0430\u0442\u0435\u0436\u0430.":e&&(l="\u041D\u0430 \u0441\u0432\u043E\u0451 \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0435 \u043D\u0435\u043B\u044C\u0437\u044F \u043F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443.");let a=t.participant;return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:t.eventTitle,description:[eventDate(t),t.city,t.venue].filter(Boolean).join(" · ")}),(0,d.jsxs)("div",{className:"workflow",children:[(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0430 \u0443\u0447\u0430\u0441\u0442\u0438\u0435"}),(0,d.jsx)(ys,{value:t.status}),(0,d.jsx)("p",{className:"secondary-text",children:l}),(0,d.jsxs)("dl",{className:"facts",children:[(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A"}),(0,d.jsx)("dd",{children:a.fullName})]}),(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u0422\u0435\u043B\u0435\u0444\u043E\u043D"}),(0,d.jsx)("dd",{children:a.phone})]}),(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u043D\u0430\u044F \u043F\u043E\u0447\u0442\u0430"}),(0,d.jsx)("dd",{children:a.email})]}),(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u0414\u0430\u0442\u0430 \u0440\u043E\u0436\u0434\u0435\u043D\u0438\u044F"}),(0,d.jsx)("dd",{children:a.birthDate.split("-").reverse().join(".")})]})]})]}),(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u041E\u043F\u043B\u0430\u0442\u0430"}),(0,d.jsxs)("div",{className:"line",children:[(0,d.jsx)("span",{children:"\u0412\u0437\u043D\u043E\u0441"}),(0,d.jsx)("strong",{children:Sa(t.fee)})]}),n?(0,d.jsx)(Jb,{name:"checkout-insurance",fee:et.insuranceFee,id:t.id,checked:t.insuranceFee>0,onChange:i=>t4(t.id,i.target.checked)}):!!t.insuranceFee&&(0,d.jsxs)("div",{className:"line",children:[(0,d.jsx)("span",{children:"\u0421\u0442\u0440\u0430\u0445\u043E\u0432\u043A\u0430"}),(0,d.jsx)("strong",{children:Sa(t.insuranceFee)})]}),(0,d.jsxs)("div",{className:"line total",children:[(0,d.jsx)("span",{children:"\u0418\u0442\u043E\u0433\u043E"}),(0,d.jsx)("strong",{children:Sa(t.total)})]}),n&&(0,d.jsx)(ze,{action:"pay",id:t.id,stretched:!0,children:"\u041E\u043F\u043B\u0430\u0442\u0438\u0442\u044C \u0432 \u0442\u0435\u0441\u0442\u043E\u0432\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435"})]})]})]})}function vs(){let{profile:t,organizations:e}=et;return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:"Профиль"}),(0,d.jsxs)("div",{className:"workflow",children:[ec(EcProfile,{profile:t,organizer:!!e.length}),ec(EcTheme),ec(ParticipantPanel,{profile:t,personal:true}),(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440"}),e.length?(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)("ul",{className:"organization-list","aria-label":"\u041C\u043E\u0438 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438",children:e.map(n=>(0,d.jsxs)("li",{children:[(0,d.jsx)("strong",{children:n.name}),(0,d.jsx)("span",{children:n.city})]},n.id))}),(0,d.jsx)(ze,{action:"manage",stretched:!0,children:"\u041C\u043E\u0438 \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F"})]}):(0,d.jsx)("p",{className:"secondary-text",children:"\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0438."}),(0,d.jsx)(ze,{action:"organization",variant:e.length?"secondary":"primary",stretched:!0,children:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044E"})]}),et.demo&&(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u0422\u0435\u0441\u0442\u043E\u0432\u044B\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u0438"}),ei.map(n=>(0,d.jsx)(ze,{action:"actor",variant:"secondary",id:n.id,iconBefore:(0,d.jsx)(yn,{name:Ge===n.id?"check":"user",size:18}),"aria-pressed":Ge===n.id,stretched:!0,children:n.fullName},n.id))]})]})]})}function J3(){return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:"\u041D\u043E\u0432\u0430\u044F \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044F",description:"\u041E\u0442 \u0435\u0451 \u0438\u043C\u0435\u043D\u0438 \u0432\u044B \u0441\u043C\u043E\u0436\u0435\u0442\u0435 \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u044F."}),(0,d.jsx)("section",{className:"surface form-section",children:(0,d.jsxs)(bs,{action:"organization",children:[(0,d.jsx)(Ue,{name:"name",label:"\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438",maxLength:110}),(0,d.jsx)(Ue,{name:"city",label:"\u0413\u043E\u0440\u043E\u0434",maxLength:80}),(0,d.jsx)(Ue,{name:"description",label:"\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",type:"textarea",rows:4,maxLength:400,optional:!0}),(0,d.jsx)(gs,{children:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044E"})]})})]})}function Fb(){return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:"\u041C\u043E\u0438 \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F",children:(0,d.jsx)(ze,{action:"event-form",iconBefore:(0,d.jsx)(yn,{name:"plus"}),stretched:!0,children:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0435"})}),et.managedEvents.length?(0,d.jsx)("div",{className:"record-list",children:[...et.managedEvents].reverse().map(t=>(0,d.jsxs)("article",{className:"surface record",children:[ec(EcThumb,{event:t}),(0,d.jsx)(qc,{variant:t.status==="published"?"confirmed":"",children:t.status==="published"?"\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E":"\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A"}),(0,d.jsx)("h2",{children:t.title}),(0,d.jsx)("p",{className:"secondary-text",children:t.organizationName}),(0,d.jsxs)("p",{className:"secondary-text",children:[eventDate(t,ecShort)," · ",t.city," · заявок ",et.incoming.filter(e=>e.eventId===t.id).length]}),(0,d.jsx)(ze,{action:"manage-event",id:t.id,variant:"secondary",stretched:!0,children:"\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C"})]},t.id))}):(0,d.jsx)(Yc,{glyph:"calendar",title:"\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",description:"\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043F\u0435\u0440\u0432\u043E\u0435 \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043E\u0442 \u0438\u043C\u0435\u043D\u0438 \u0432\u0430\u0448\u0435\u0439 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438."})]})}
+function I3({application:t}){if(!t)return(0,d.jsx)(kb,{});let e=qv(t.eventId)?.isMine,n=et.demo&&t.status==="awaiting"&&!e,l=et.demo?"\u0422\u0435\u0441\u0442\u043E\u0432\u044B\u0439 \u043F\u043B\u0430\u0442\u0451\u0436 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044E. \u0414\u0435\u043D\u044C\u0433\u0438 \u043D\u0435 \u0441\u043F\u0438\u0441\u044B\u0432\u0430\u044E\u0442\u0441\u044F.":"\u041E\u043D\u043B\u0430\u0439\u043D-\u043E\u043F\u043B\u0430\u0442\u0430 \u043F\u043E\u043A\u0430 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430.";t.status==="confirmed"?l="\u0412\u0430\u0448\u0430 \u0437\u0430\u044F\u0432\u043A\u0430 \u043F\u0440\u0438\u043D\u044F\u0442\u0430 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440\u043E\u043C \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438.":t.status==="checking"?l="\u0421\u0442\u0430\u0442\u0443\u0441 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u0438\u044F \u043F\u043B\u0430\u0442\u0435\u0436\u0430.":e&&(l="\u041D\u0430 \u0441\u0432\u043E\u0451 \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0435 \u043D\u0435\u043B\u044C\u0437\u044F \u043F\u043E\u0434\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443.");let a=t.participant;return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:t.eventTitle,description:[eventDate(t),t.city,t.venue].filter(Boolean).join(" · ")}),(0,d.jsxs)("div",{className:"workflow",children:[(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0430 \u0443\u0447\u0430\u0441\u0442\u0438\u0435"}),(0,d.jsx)(ys,{value:t.status}),(0,d.jsx)("p",{className:"secondary-text",children:l}),(0,d.jsxs)("dl",{className:"facts",children:[(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u0423\u0447\u0430\u0441\u0442\u043D\u0438\u043A"}),(0,d.jsx)("dd",{children:a.fullName})]}),(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u0422\u0435\u043B\u0435\u0444\u043E\u043D"}),(0,d.jsx)("dd",{children:a.phone})]}),(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u043D\u0430\u044F \u043F\u043E\u0447\u0442\u0430"}),(0,d.jsx)("dd",{children:a.email})]}),(0,d.jsxs)("div",{children:[(0,d.jsx)("dt",{children:"\u0414\u0430\u0442\u0430 \u0440\u043E\u0436\u0434\u0435\u043D\u0438\u044F"}),(0,d.jsx)("dd",{children:a.birthDate.split("-").reverse().join(".")})]})]})]}),(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u041E\u043F\u043B\u0430\u0442\u0430"}),(0,d.jsxs)("div",{className:"line",children:[(0,d.jsx)("span",{children:"\u0412\u0437\u043D\u043E\u0441"}),(0,d.jsx)("strong",{children:Sa(t.fee)})]}),n?(0,d.jsx)(Jb,{name:"checkout-insurance",fee:et.insuranceFee,id:t.id,checked:t.insuranceFee>0,onChange:i=>t4(t.id,i.target.checked)}):!!t.insuranceFee&&(0,d.jsxs)("div",{className:"line",children:[(0,d.jsx)("span",{children:"\u0421\u0442\u0440\u0430\u0445\u043E\u0432\u043A\u0430"}),(0,d.jsx)("strong",{children:Sa(t.insuranceFee)})]}),(0,d.jsxs)("div",{className:"line total",children:[(0,d.jsx)("span",{children:"\u0418\u0442\u043E\u0433\u043E"}),ec(TotalAmount,{value:t.total})]}),n&&(0,d.jsx)(ze,{action:"pay",id:t.id,stretched:!0,children:"\u041E\u043F\u043B\u0430\u0442\u0438\u0442\u044C \u0432 \u0442\u0435\u0441\u0442\u043E\u0432\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435"})]})]})]})}function vs(){let{profile:t,organizations:e}=et;return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:"Профиль"}),(0,d.jsxs)("div",{className:"workflow",children:[ec(EcProfile,{profile:t,organizer:!!e.length}),ec(EcTheme),ec(ParticipantPanel,{profile:t,personal:true}),(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u041E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0442\u043E\u0440"}),e.length?(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)("ul",{className:"organization-list","aria-label":"\u041C\u043E\u0438 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438",children:e.map(n=>(0,d.jsxs)("li",{children:[(0,d.jsx)("strong",{children:n.name}),(0,d.jsx)("span",{children:n.city})]},n.id))}),(0,d.jsx)(ze,{action:"manage",stretched:!0,children:"\u041C\u043E\u0438 \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F"})]}):(0,d.jsx)("p",{className:"secondary-text",children:"\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0438 \u043F\u0440\u0438\u043D\u0438\u043C\u0430\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0438."}),(0,d.jsx)(ze,{action:"organization",variant:e.length?"secondary":"primary",stretched:!0,children:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044E"})]}),et.demo&&(0,d.jsxs)("section",{className:"surface summary",children:[(0,d.jsx)("h2",{children:"\u0422\u0435\u0441\u0442\u043E\u0432\u044B\u0435 \u043F\u0440\u043E\u0444\u0438\u043B\u0438"}),ei.map(n=>(0,d.jsx)(ze,{action:"actor",variant:"secondary",id:n.id,iconBefore:(0,d.jsx)(yn,{name:Ge===n.id?"check":"user",size:18}),"aria-pressed":Ge===n.id,stretched:!0,children:n.fullName},n.id))]})]})]})}function J3(){return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:"\u041D\u043E\u0432\u0430\u044F \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044F",description:"\u041E\u0442 \u0435\u0451 \u0438\u043C\u0435\u043D\u0438 \u0432\u044B \u0441\u043C\u043E\u0436\u0435\u0442\u0435 \u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u0442\u044C \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u044F."}),(0,d.jsx)("section",{className:"surface form-section",children:(0,d.jsxs)(bs,{action:"organization",children:[(0,d.jsx)(Ue,{name:"name",label:"\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438",maxLength:110}),(0,d.jsx)(Ue,{name:"city",label:"\u0413\u043E\u0440\u043E\u0434",maxLength:80}),(0,d.jsx)(Ue,{name:"description",label:"\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435",type:"textarea",rows:4,maxLength:400,optional:!0}),(0,d.jsx)(gs,{children:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u044E"})]})})]})}function Fb(){return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(Ca,{title:"\u041C\u043E\u0438 \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F",children:(0,d.jsx)(ze,{action:"event-form",iconBefore:(0,d.jsx)(yn,{name:"plus"}),stretched:!0,children:"\u0421\u043E\u0437\u0434\u0430\u0442\u044C \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0435"})}),et.managedEvents.length?(0,d.jsx)("div",{className:"record-list",children:[...et.managedEvents].reverse().map(t=>(0,d.jsxs)("article",{className:"surface record",children:[ec(EcThumb,{event:t}),(0,d.jsx)(qc,{variant:t.status==="published"?"confirmed":"",children:t.status==="published"?"\u041E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E":"\u0427\u0435\u0440\u043D\u043E\u0432\u0438\u043A"}),(0,d.jsx)("h2",{children:t.title}),(0,d.jsx)("p",{className:"secondary-text",children:t.organizationName}),(0,d.jsxs)("p",{className:"secondary-text",children:[eventDate(t,ecShort)," · ",t.city," · заявок ",et.incoming.filter(e=>e.eventId===t.id).length]}),(0,d.jsx)(ze,{action:"manage-event",id:t.id,variant:"secondary",stretched:!0,children:"\u0423\u043F\u0440\u0430\u0432\u043B\u044F\u0442\u044C"})]},t.id))}):(0,d.jsx)(Yc,{glyph:"calendar",title:"\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0439 \u043F\u043E\u043A\u0430 \u043D\u0435\u0442",description:"\u0421\u043E\u0437\u0434\u0430\u0439\u0442\u0435 \u043F\u0435\u0440\u0432\u043E\u0435 \u0441\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043E\u0442 \u0438\u043C\u0435\u043D\u0438 \u0432\u0430\u0448\u0435\u0439 \u043E\u0440\u0433\u0430\u043D\u0438\u0437\u0430\u0446\u0438\u0438."})]})}
 let guardEventExit = () => false;
 
 function useEventEditor(event) {
@@ -2772,7 +2886,7 @@ function ni(){
  }
 }
 var Hb;
-function ol(t){Yb.textContent=t;let e=ba.querySelector("#toast");e&&(e.hidden=!1,e.textContent=t,clearTimeout(Hb),Hb=setTimeout(()=>{e.hidden=!0},3500))}async function ps(t,e){let n=await Ul.action(t,e);return et=n.view,n.id}async function P3(t){if(t===Ge)return;let e=ei.find(l=>l.id===t);if(!e)return;let n=Ge;await Ul.session({actor:t}),Ge=t;try{et=await Ul.state()}catch(l){throw Ge=n,await Ul.session({actor:n}),l}Vb(Lc+"-actor",Ge),Xb("profile"),ol("\u041E\u0442\u043A\u0440\u044B\u0442 \u043F\u0440\u043E\u0444\u0438\u043B\u044C: "+e.fullName)}async function t4(t,e){if(!Rn){Rn=!0;try{await ps("demo-insurance",{id:t,insurance:e}),ni()}catch(n){ol(n instanceof _t?n.message:"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443.")}finally{Rn=!1}}}async function e4(t,e,n){if(!Rn){switch(t){case"home":e!==ie.name&&Xb(e);return;case"back":Xv();return;case"search":Hv=n.getBoundingClientRect(),Db("search");return;case"actor":case"publish":case"pay":case"contact":break;default:Db(t,e);return}Rn=!0,n.disabled=!0;try{if(t==="actor"&&await P3(e),t==="publish"&&(await ps("publish",{id:e}),ni(),ol("\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E \u0432 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0435.")),t==="pay"&&(await ps("demo-pay",{id:e}),ni(),ol("\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0442\u0435\u0441\u0442\u043E\u0432\u044B\u0439 \u043F\u043B\u0430\u0442\u0451\u0436.")),t==="contact"){let l=await window.WebApp.requestContact();if(typeof l?.phone=="string"){let a=n.form.elements.phone;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(a,l.phone),a.dispatchEvent(new Event("input",{bubbles:!0})),a.focus()}else ol("\u041D\u043E\u043C\u0435\u0440 \u043C\u043E\u0436\u043D\u043E \u0432\u0432\u0435\u0441\u0442\u0438 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.")}}catch(l){ol(l instanceof _t?l.message:t==="contact"?"\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u043E\u043C\u0435\u0440 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.":"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u0442\u044C \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.")}finally{Rn=!1,n.disabled=!1}}}ba.addEventListener("click",t=>{let e=t.target.closest("button[data-action]");e&&e4(e.dataset.action,e.dataset.id,e)});async function Lb(){if(!et||Rn||Dv||document.hidden)return;if(Date.now()>=refreshAt&&["calendar","event","search","applications"].includes(ie.name))ni();let t=["applications","application"].includes(ie.name)&&et.applications.some(n=>n.status==="checking");if(!t&&ie.name!=="manage-event")return;Dv=!0;let e=et;try{let n=await Ul.state();if(Rn||et!==e)return;let l=t?e.applications:e.incoming,a=t?n.applications:n.incoming;JSON.stringify(l)!==JSON.stringify(a)&&(et=n,ni(),t&&l.some(i=>i.status==="checking"&&a.some(u=>u.id===i.id&&u.status==="confirmed"))&&ol("\u0423\u0447\u0430\u0441\u0442\u0438\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u043E."))}catch{}finally{Dv=!1}}function n4(){return window.WebApp?Promise.resolve():new Promise(t=>{let e=document.createElement("script");e.src="https://st.max.ru/js/max-web-app.js";let n=setTimeout(t,4500),l=()=>{clearTimeout(n),t()};e.onload=e.onerror=l,document.head.append(e)})}async function jv(t,e){try{await Ul.session(t),et=await Ul.state(),!e&&!et.profile.phone&&(ie.name="profile"),ni(),_s&&window.WebApp.BackButton.onClick(()=>{if(!Rn&&Hl.length)Xv()}),setInterval(Lb,1500),document.addEventListener("visibilitychange",Lb)}catch(n){let l=n instanceof _t&&n.status===401?null:()=>jv(t,e);ou(e,l,n instanceof _t?n.message:"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.")}}
+function ol(t){Yb.textContent=t;let e=ba.querySelector("#toast");e&&(e.hidden=!1,e.textContent=t,clearTimeout(Hb),Hb=setTimeout(()=>{e.hidden=!0},3500))}async function ps(t,e){let n=await Ul.action(t,e);return et=n.view,n.id}async function P3(t){if(t===Ge)return;let e=ei.find(l=>l.id===t);if(!e)return;let n=Ge;await Ul.session({actor:t}),Ge=t;try{et=await Ul.state()}catch(l){throw Ge=n,await Ul.session({actor:n}),l}Vb(Lc+"-actor",Ge),Xb("profile"),ol("\u041E\u0442\u043A\u0440\u044B\u0442 \u043F\u0440\u043E\u0444\u0438\u043B\u044C: "+e.fullName)}async function t4(t,e){if(!Rn){Rn=!0;try{await ps("demo-insurance",{id:t,insurance:e}),ni()}catch(n){ol(n instanceof _t?n.message:"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443.")}finally{Rn=!1}}}async function e4(t,e,n){if(!Rn){switch(t){case"home":e!==ie.name&&Xb(e);return;case"back":Xv();return;case"search":Hv=n.getBoundingClientRect(),Db("search");return;case"actor":case"publish":case"pay":case"contact":break;default:Db(t,e);return}Rn=!0,n.disabled=!0;try{if(t==="actor"&&await P3(e),t==="publish"&&(await ps("publish",{id:e}),ni(),ol("\u0421\u043E\u0440\u0435\u0432\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u043E\u043F\u0443\u0431\u043B\u0438\u043A\u043E\u0432\u0430\u043D\u043E \u0432 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u0435.")),t==="pay"&&(await ps("demo-pay",{id:e}),ni(),ol("\u041F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u043C \u0442\u0435\u0441\u0442\u043E\u0432\u044B\u0439 \u043F\u043B\u0430\u0442\u0451\u0436.")),t==="contact"){let l=await window.WebApp.requestContact();if(typeof l?.phone=="string"){let a=n.form.elements.phone;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(a,l.phone),a.dispatchEvent(new Event("input",{bubbles:!0})),a.focus()}else ol("\u041D\u043E\u043C\u0435\u0440 \u043C\u043E\u0436\u043D\u043E \u0432\u0432\u0435\u0441\u0442\u0438 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.")}}catch(l){ol(l instanceof _t?l.message:t==="contact"?"\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u043E\u043C\u0435\u0440 \u0432\u0440\u0443\u0447\u043D\u0443\u044E.":"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0432\u044B\u043F\u043E\u043B\u043D\u0438\u0442\u044C \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u0435. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.")}finally{Rn=!1,n.disabled=!1}}}ba.addEventListener("click",t=>{let e=t.target.closest("button[data-action]");e&&e4(e.dataset.action,e.dataset.id,e)});async function Lb(){if(!et||Rn||Dv||document.hidden)return;if(Date.now()>=refreshAt&&["calendar","event","search","applications"].includes(ie.name))ni();let t=["applications","application"].includes(ie.name)&&et.applications.some(n=>n.status==="checking");if(!t&&ie.name!=="manage-event")return;Dv=!0;let e=et;try{let n=await Ul.state();if(Rn||et!==e)return;let l=t?e.applications:e.incoming,a=t?n.applications:n.incoming;JSON.stringify(l)!==JSON.stringify(a)&&(et=n,ni(),t&&l.some(i=>i.status==="checking"&&a.some(u=>u.id===i.id&&u.status==="confirmed"))&&ol("\u0423\u0447\u0430\u0441\u0442\u0438\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u043E."))}catch{}finally{Dv=!1}}function n4(){return window.WebApp?Promise.resolve():new Promise(t=>{let e=document.createElement("script");e.src="https://st.max.ru/js/max-web-app.js";let n=setTimeout(t,4500),l=()=>{clearTimeout(n),t()};e.onload=e.onerror=l,document.head.append(e)})}async function jv(t,e){try{await Ul.session(t),et=await Ul.state(),!e&&!et.profile.phone&&(ie.name="profile"),ni(),enterPage("start"),_s&&window.WebApp.BackButton.onClick(()=>{if(!Rn&&Hl.length)Xv()}),setInterval(Lb,1500),document.addEventListener("visibilitychange",Lb)}catch(n){let l=n instanceof _t&&n.status===401?null:()=>jv(t,e);ou(e,l,n instanceof _t?n.message:"\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0438\u0442\u044C\u0441\u044F. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.")}}
 // The host may occupy space inside the web view, independently of the OS cutout.
 function initInsets(kind){
  const root=document.documentElement;
