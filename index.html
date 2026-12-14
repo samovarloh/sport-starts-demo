@@ -583,7 +583,7 @@ html[data-screen=calendar]{scroll-padding-top:72px;scroll-padding-bottom:102px}
 .filter-done{width:100%;background:var(--ink);color:var(--surface);font-size:15px;min-height:48px;border:none;gap:10px}
 .filter-done span{background:var(--surface);color:var(--ink);min-width:23px;padding:2px 6px;font-size:12px;border-radius:999px}
 .filter-picker-options{animation:ecEnter .23s var(--ease)}
-#app .filter-picker-options{--veil:color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:var(--strong-shadow),0 0 0 1px var(--soft-line)}
+#app .filter-picker-options{--veil:color-mix(in srgb,var(--surface) 96%,transparent);box-shadow:var(--strong-shadow),0 0 0 1px var(--soft-line)}
 #app .filter-option{font-size:15px}
 #app .filter-option:hover,#app .filter-option:focus-visible{background:var(--tint)}
 #app .filter-option[aria-pressed=true]{background:var(--accent-soft)}
@@ -1099,18 +1099,25 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
 <style id="liquid-glass">
 /* Translucent controls float over the opaque photo and form surfaces. */
 :root{
- --glass-fill:rgba(255,255,255,.62);
+ --glass-fill:rgba(249,250,252,.62);
  --glass-dock:rgba(239,242,245,.59);
  --glass-track:rgba(106,116,132,.12);
- --glass-selected:rgba(255,255,255,.74);
+ --glass-selected:rgba(250,252,255,.70);
  --glass-active:#b72b16;
  --glass-label:#17191e;
  --glass-key:#fff;
  --glass-edge:#ffffff96;
  --glass-shade:#1b273618;
  --glass-shadow:0 3px 10px #1e25300b,0 1px 3px #1a283311,0 0 0 .6px #30333b12;
- --glass-rim:inset 0 1px 1px var(--glass-key),inset 1px 0 1.5px var(--glass-edge),
-   inset -1px 0 1px var(--glass-edge),inset 0 -1px 1px var(--glass-edge),inset 0 -3px 5px var(--glass-shade);
+ --glass-rim:inset 0 1px 1px var(--glass-key),inset 1px 1px 2px var(--glass-edge),
+   inset -1px -1px 1px var(--glass-edge),inset 0 -3px 5px var(--glass-shade);
+ --glass-glow:radial-gradient(ellipse 29% 16% at var(--glint,31%) 0%,var(--glass-key),transparent),
+   radial-gradient(ellipse 29% 14% at calc(100% - var(--glint,31%)) 100%,var(--glass-edge),transparent),
+   linear-gradient(160deg,var(--glass-edge),transparent 30%,transparent 73%,var(--glass-shade));
+ --glass-raised:inset 0 1px 1px #fffd,inset 0 -1px 1px #fffb,inset 1px 0 1px #fff8,
+   inset -1px 0 1px #fff6,inset 1px 3px 4px #ffe0bb35,inset -1px -3px 4px #8cd9ff45,
+   0 4px 10px #0e162523,0 1px 3px #0e16251e;
+ --glass-settle:cubic-bezier(.22,.86,.27,1.08);
  --glass-curve:cubic-bezier(.24,.74,.24,1);
  --glass-frost:blur(16px) saturate(155%);
 }
@@ -1121,7 +1128,7 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
  --glass-selected:rgba(52,55,61,.85);
  --glass-active:#ffa08c;
  --glass-label:#fafbff;
- --glass-key:#ffffff68;
+ --glass-key:#ffffff82;
  --glass-edge:#ffffff2e;
  --glass-shade:#05070d36;
  --glass-shadow:0 3px 9px #0002,0 1px 3px #0002,0 0 0 .7px #0003;
@@ -1144,7 +1151,7 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit
 }
 #app .dock:before{
- background:linear-gradient(166deg,var(--glass-edge),transparent 29%,transparent 73%,var(--glass-shade)),var(--glass-dock);
+ background:var(--glass-glow),var(--glass-dock);
  box-shadow:var(--glass-rim);
  -webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost)
 }
@@ -1156,11 +1163,11 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
 #app .nav-indicator{
  position:absolute;pointer-events:none;inset:var(--dock-inset) auto var(--dock-inset) var(--dock-inset);
  width:calc((100% - var(--dock-inset) * 2) / 3);
- will-change:transform;transition:transform .285s cubic-bezier(.24,.74,.24,1)
+ will-change:transform;transition:transform .32s var(--glass-settle)
 }
 #app .nav-indicator>span,#app .theme-switch:before,#app .display-switch:before{
  border-radius:99px;
- background:linear-gradient(153deg,var(--glass-edge),transparent 35%,transparent 80%,var(--glass-shade)),var(--glass-selected);
+ background:var(--glass-glow),var(--glass-selected);
  box-shadow:var(--glass-rim),0 1px 3px var(--glass-shade),0 3px 10px #161f2c0c
 }
 #app .nav-indicator>span{
@@ -1211,8 +1218,7 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
  position:absolute;inset:-10px auto -10px -10px;width:calc(100% / 3 + 20px);
  transform:translate3d(var(--dx),0,0);overflow:hidden;border-radius:99px;
  background:var(--surface);
- box-shadow:0 6px 14px #0e16252b,0 1px 3px #0e16252e,
-   inset 0 1px 1px #fffd,inset 0 -1px 1px #fffb,inset 1px 0 1px #fff8,inset -1px 0 1px #fff6
+ box-shadow:var(--glass-raised)
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  #app .dock[data-hold]:before{
@@ -1220,15 +1226,15 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
    -webkit-backdrop-filter:blur(8px) saturate(155%);backdrop-filter:blur(8px) saturate(155%)
  }
  #app .press-lens{
-   background:linear-gradient(153deg,#fff3,transparent 35%,transparent 73%,#fff2),var(--lens-tint);
+   background:var(--glass-glow),var(--lens-tint);
    -webkit-backdrop-filter:blur(3px) saturate(170%);backdrop-filter:blur(3px) saturate(170%)
  }
 }
 /* Thin, directional highlights at the rim leave the icon and text clear. */
 #app .press-lens:after{
  content:"";position:absolute;inset:0;border-radius:inherit;
- background:radial-gradient(ellipse 39% 9% at 45% 0%,#4bb7e973,#ffbd7461 42%,transparent),
-   radial-gradient(ellipse 34% 10% at 55% 100%,#67e4fb9c,#ffb06370 52%,transparent);
+ background:radial-gradient(ellipse 39% 9% at var(--glint,45%) 0%,#4bb7e973,#ffbd7461 42%,transparent),
+   radial-gradient(ellipse 34% 10% at calc(100% - var(--glint,45%)) 100%,#67e4fb9c,#ffb06370 52%,transparent);
  box-shadow:inset 1px 2px 3px #ffc8946b,inset -1px -2px 3px #8cd9ff75,inset 0 0 7px #0001
 }
 #app .lens-keys{
@@ -1259,15 +1265,17 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
  #app .press-lens:after{display:none}
  #app .lens-keys .lens-key{color:var(--ink);text-shadow:none}
 }
-#app .theme-switch{
- position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;border-radius:99px;
- background:var(--glass-track);padding:3px;box-shadow:inset 0 1px 2px var(--glass-shade)
+#app :is(.theme-switch,.display-switch){
+ position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:99px;
+ background:var(--glass-track);padding:3px;
+ box-shadow:inset 0 1px 2px var(--glass-shade),inset 0 -1px 1px var(--glass-edge);
+ touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none
 }
 #app .theme-switch:before,#app .display-switch:before{
  content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 3px);
- transition:transform .32s var(--glass-curve),background-color .2s
+ pointer-events:none;translate:0;transition:translate .305s var(--glass-settle),scale .23s var(--glass-settle),box-shadow .19s ease-out,background-color .2s
 }
-:root[data-appearance=dark] #app .theme-switch:before{transform:translateX(100%)}
+:root[data-appearance=dark] #app .theme-switch:before{translate:100%}
 #app .theme-switch button{position:relative;border-radius:99px;min-height:44px}
 #app .theme-switch button[aria-pressed=true]{color:var(--glass-label)}
 #app .theme-switch button[aria-pressed=true] svg{color:var(--glass-active)}
@@ -1275,7 +1283,7 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
 /* Toolbar actions share a single rim. Search expands into a matching field. */
 #app .calendar-tools,#app .back-button,#app .search-toolbar .glass-input,#app .search-close{
  position:relative;border-radius:99px;border:0;
- background:linear-gradient(155deg,var(--glass-edge),transparent 40%),var(--glass-fill);
+ background:var(--glass-glow),var(--glass-fill);
  box-shadow:var(--glass-rim),var(--glass-shadow);
  -webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost)
 }
@@ -1285,21 +1293,95 @@ html[data-screen=event] #app .main:not(.calendar-main){animation:none}
  background:color-mix(in srgb,var(--ink) 14%,transparent)
 }
 #app .calendar-tools .glass-control{width:46px;background:none;border:0;box-shadow:none;color:var(--ink)}
-#app .calendar-tools .filter-toggle[aria-expanded=true]{color:var(--accent-strong);background:var(--accent-soft)}
+#app .calendar-tools .filter-toggle[aria-expanded=true]{
+ color:var(--accent-strong);background:var(--glass-glow),var(--accent-soft);box-shadow:var(--glass-rim)
+}
 #app .calendar-tools .filter-count{right:-2px;top:-3px}
 #app .calendar-tools button:focus-visible{outline-offset:-2px}
 #app .search-toolbar .glass-input:focus-within{
  box-shadow:var(--glass-rim),0 0 0 1.5px var(--accent),0 4px 12px var(--glass-shade)
 }
 #app .calendar-header[data-scrolled],#app .subbar{
- background:color-mix(in srgb,var(--canvas) 80%,transparent);
+ background:linear-gradient(180deg,var(--glass-edge),transparent 9%,transparent 94%,var(--glass-shade)),
+   color-mix(in srgb,var(--canvas) 79%,transparent);
  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
  box-shadow:0 calc(-1 * var(--inset-top)) 0 var(--canvas),0 1px 0 var(--soft-line)
 }
 #app .subbar .back-button{margin-left:0;font:560 15px/1.2 var(--copy)}
 #app .search-toolbar .search-close{color:var(--ink)}
-#app .poster-viewer button{background:#101419aa;box-shadow:inset 0 1px 1px #ffffff57,0 0 0 1px #ffffff36;backdrop-filter:blur(12px)}
+#app .poster-viewer button{
+ --glass-key:#ffffff9c;--glass-edge:#ffffff45;
+ background:var(--glass-glow),#101419ab;box-shadow:var(--glass-rim),var(--glass-shadow);
+ -webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost)
+}
 html[data-screen=event-form] #app .mobile-tabs{left:0;padding-bottom:calc(14px + var(--inset-bottom))}
+/* Scrub a two-way switch without committing a choice until release. */
+#app :is(.display-switch,.theme-switch) button{
+ touch-action:pan-y pinch-zoom;white-space:nowrap;transition:scale .19s var(--glass-settle),color .14s ease-out
+}
+#app :is(.display-switch,.theme-switch) button:not(:disabled):active{transform:none}
+:root[data-appearance] #app :is(.display-switch,.theme-switch)[data-hold]:before{
+ translate:var(--dx);scale:1.10 1.21;box-shadow:var(--glass-raised);
+ background:var(--glass-glow),var(--glass-selected);
+ transition:scale .16s var(--glass-settle),box-shadow .14s ease-out
+}
+#app :is(.display-switch,.theme-switch)[data-hold] button:not([data-preview]),
+#app :is(.display-switch,.theme-switch)[data-hold] button:not([data-preview]) svg{color:var(--muted)}
+#app :is(.display-switch,.theme-switch)[data-hold] button[data-preview]{
+ color:var(--glass-active);scale:1.055
+}
+#app .glass:is(.exit-dialog,.filter-picker-options){
+ --glass-glow:linear-gradient(168deg,var(--glass-edge),transparent 13%,transparent 90%,var(--glass-shade));
+ -webkit-backdrop-filter:var(--glass-frost);backdrop-filter:var(--glass-frost);
+ background:var(--glass-glow),var(--veil);border-color:var(--glass-edge);
+ box-shadow:var(--glass-rim),var(--strong-shadow),0 0 0 1px var(--soft-line)
+}
+#app .glass.exit-dialog{--veil:color-mix(in srgb,var(--surface) 97%,transparent)}
+#app .calendar-tools .glass-control{position:relative}
+@supports not (translate:1px){
+ :root[data-appearance=dark] #app .theme-switch:before,#app .display-switch[data-list=true]:before{transform:translateX(100%)}
+ :root[data-appearance] #app :is(.display-switch,.theme-switch)[data-hold]:before{transform:translateX(var(--dx))}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #app .glass:is(.exit-dialog,.filter-picker-options){background:var(--surface)}
+}
+#app :is(.glass-control,.search-close,.back-button,.poster-viewer button){
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
+@media(prefers-reduced-motion:no-preference){
+ #app :is(.glass-control,.back-button,.poster-viewer button,.search-clear){
+   transition:transform .24s var(--glass-settle),box-shadow .2s ease-out,background-color .2s ease-out,color .15s
+ }
+ #app :is(.glass-control,.back-button,.poster-viewer button):not(:disabled):is(:active,[data-lift]){
+   --glint:58%;transform:scale(1.055);box-shadow:var(--glass-raised);transition-duration:.115s
+ }
+ #app .calendar-tools .glass-control:not(:disabled):is(:active,[data-lift]){
+   background:var(--glass-glow),var(--glass-selected);color:var(--glass-active);
+   transform:scale(1.13);z-index:1
+ }
+ #app .search-toolbar .glass-input{transition:box-shadow .22s ease-out,color .16s}
+ #app .search-toolbar .glass-input>svg{transition:transform .23s var(--glass-settle)}
+ #app .search-toolbar .glass-input:focus-within>svg{transform:scale(1.08)}
+ #app .search-toolbar .search-close,.search-clear{animation:glass-in .21s var(--glass-settle)}
+ #app .glass.filter-picker-options{transform-origin:50% 0;animation:glass-in .205s var(--glass-settle)}
+ #app .glass.exit-dialog[open]{animation:glass-in .25s var(--glass-settle)}
+ #app .exit-dialog[open]::backdrop{animation:glass-veil .21s ease-out}
+ @keyframes glass-in{from{opacity:0;transform:scale(.94) translateY(3px)}}
+ @keyframes glass-veil{from{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-appearance] #app :is(.display-switch,.theme-switch)[data-hold]:before,
+ #app :is(.display-switch,.theme-switch)[data-hold] button[data-preview]{scale:1}
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active){
+ #app .glass:is(.exit-dialog,.filter-picker-options),
+ :root[data-appearance] #app :is(.display-switch,.theme-switch)[data-hold]:before,
+ #app :is(.back-button,.calendar-tools,.search-toolbar .glass-input,.search-close,.poster-viewer button){
+   background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--muted);
+   -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ #app .search-toolbar .glass-input:focus-within{outline:2px solid var(--accent)}
+}
 @media(max-width:365px){
  #app .nav-item{font-size:11.5px}
  #app .mobile-tabs{width:calc(100% - var(--edge-left) - var(--edge-right) - 40px)}
@@ -1352,11 +1434,7 @@ html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calend
 #app .catalog:has(.short-race) .month-row{margin-bottom:12px}
 #app .short-race+.month-row{margin-top:24px}
 #app .short-race+.month-row .calendar-month{padding:0}
-#app .display-switch{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;
- border-radius:99px;background:var(--glass-track);padding:3px;box-shadow:inset 0 1px 2px var(--glass-shade)
-}
-#app .display-switch[data-list=true]:before{transform:translateX(100%)}
+#app .display-switch[data-list=true]:before{translate:100%}
 #app .display-switch button{
  position:relative;display:flex;gap:5px;border:0;border-radius:99px;align-items:center;justify-content:center;
  min-height:44px;background:transparent;color:var(--muted);font:500 14px/1.1 var(--copy);padding:6px 10px;letter-spacing:-.018em
@@ -1476,10 +1554,6 @@ html:is([data-screen=applications],[data-screen=profile]) #app .main:not(.calend
 #app .ticket-head .badge{font-size:12px}
 #app .ticket-head .badge:before{display:none}
 #app .race-footer strong{padding-right:1px}
-@media(prefers-reduced-motion:no-preference){
- #app .display-switch:before{transition:transform .14s var(--glass-curve)}
- #app .display-switch button{transition:color .12s ease-out}
-}
 #app .catalog{position:relative}
 @media(min-width:349px) and (max-width:362px){
  #app .display-switch button svg{display:block}
@@ -1792,11 +1866,30 @@ function useDockGlass(ref){
    return ()=>observer.disconnect();
  },[]);
 }
-// Leave taps and keyboard activation to the original buttons. A hold or slide
-// previews a tab without changing routes until the pointer is released.
-function useDockPress(ref){
+// Touch browsers can defer :active until the tap is over. This only lights
+// the touched surface; activation and cancellation stay with native buttons.
+function liftGlass(e){
+ if(!e.isPrimary||e.button!==0)return;
+ const key=e.currentTarget;
+ key.setAttribute("data-lift","");
+ function release(){
+   key.removeAttribute("data-lift");
+   key.removeEventListener("pointerleave",release);
+   window.removeEventListener("pointercancel",release,true);
+   window.removeEventListener("pointerup",release,true);
+   window.removeEventListener("blur",release);
+ }
+ key.addEventListener("pointerleave",release);
+ window.addEventListener("pointercancel",release,true);
+ window.addEventListener("pointerup",release,true);
+ window.addEventListener("blur",release);
+}
+// A hold or slide previews the choice without changing screens or preferences.
+// Ordinary taps and keyboard activation still use the original buttons.
+function useGlassPress(ref){
  ot.useEffect(()=>{
-   const bar=ref.current, keys=bar.querySelector(".dock-keys");
+   const bar=ref.current, keys=bar.querySelector(".dock-keys")||bar;
+   const indicator=bar.querySelector(".nav-indicator > span");
    let gesture=null,consumeClick=false;
    function move(x){
      const g=gesture;
@@ -1805,8 +1898,14 @@ function useDockPress(ref){
      const offset=(g.start+.5)*g.step+g.rect.left-g.x;
      const center=x+offset*Math.max(0,1-Math.abs(travel)/(g.step*.5));
      const dx=Math.max(0,Math.min(g.rect.width-g.step,center-g.rect.left-g.step/2));
-     g.index=Math.round(dx/g.step);
+     const next=Math.round(dx/g.step);
+     if(!indicator&&g.index!==next){
+       keys.children[g.index]?.removeAttribute("data-preview");
+       keys.children[next].setAttribute("data-preview","");
+     }
+     g.index=next;
      bar.style.setProperty("--dx",dx+"px");
+     bar.style.setProperty("--glint",28+44*dx/(g.rect.width-g.step)+"%");
      if(!g.held){
        g.held=true;
        bar.style.setProperty("--step",g.step+"px");
@@ -1818,10 +1917,13 @@ function useDockPress(ref){
      consumeClick=false;
      const key=e.target.closest("button");
      if(!key||!keys.contains(key))return;
-     const rect=keys.getBoundingClientRect();
+     // Use actual button bounds: segmented controls have inset tracks.
+     const first=keys.firstElementChild.getBoundingClientRect();
+     const last=keys.lastElementChild.getBoundingClientRect();
+     const rect={left:first.left,right:last.right,width:last.right-first.left,top:first.top,bottom:first.bottom};
      const start=Array.from(keys.children).indexOf(key);
      key.setPointerCapture(e.pointerId);
-     gesture={id:e.pointerId,x:e.clientX,rect,
+     gesture={id:e.pointerId,x:e.clientX,y:e.clientY,rect,
        start,step:rect.width/keys.children.length,held:false,
        timer:setTimeout(()=>move(e.clientX),145)};
    }
@@ -1830,6 +1932,7 @@ function useDockPress(ref){
      if(!g||e.pointerId!==g.id)return;
      if(e.clientY<g.rect.top-36||e.clientY>g.rect.bottom+36||
         e.clientX<g.rect.left-30||e.clientX>g.rect.right+30){cancel();return}
+     if(!indicator&&!g.held&&Math.abs(e.clientY-g.y)>8){cancel();return}
      if(g.held||Math.abs(e.clientX-g.x)>5){
        clearTimeout(g.timer);
        move(e.clientX);
@@ -1838,11 +1941,13 @@ function useDockPress(ref){
    function cancel(){
      if(!gesture)return;
      clearTimeout(gesture.timer);
+     if(!indicator)keys.children[gesture.index]?.removeAttribute("data-preview");
      gesture=null;
      consumeClick=true;
      delete bar.dataset.hold;
      bar.style.removeProperty("--dx");
      bar.style.removeProperty("--step");
+     bar.style.removeProperty("--glint");
    }
    function finish(e){
      if(gesture?.id!==e.pointerId)return;
@@ -1854,8 +1959,8 @@ function useDockPress(ref){
      consumeClick=held;
      if(held){
        keys.children[index].click();
-       if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-         bar.querySelector(".nav-indicator > span").animate?.(
+       if(indicator&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+         indicator.animate?.(
            [{transform:"scale(1.15,1.3)",opacity:.4},{transform:"scale(1)",opacity:1}],
            {duration:155,easing:"ease-out"});
        }
@@ -1890,7 +1995,7 @@ function V3(){
    ["applications","application"].includes(ie.name)?"applications":"profile";
  const ref=ot.useRef(null);
  useDockGlass(ref);
- useDockPress(ref);
+ useGlassPress(ref);
  const index=Bb.findIndex(([id])=>id===active);
  return ec("footer",{className:"mobile-tabs"},
    ec("nav",{ref,className:"dock","aria-label":"Основные разделы"},
@@ -1948,6 +2053,8 @@ function ecSetTheme(t){
 }
 ecSetTheme("light");
 function EcTheme(){
+ const ref=ot.useRef(null);
+ useGlassPress(ref);
  const dark=document.documentElement.dataset.appearance==="dark";
  const select=mode=>{
    if(mode===document.documentElement.dataset.appearance)return;
@@ -1960,7 +2067,7 @@ function EcTheme(){
  };
  return ec("section",{className:"theme-line",role:"group","aria-labelledby":"theme-heading"},
   ec("h2",{id:"theme-heading"},"Тема"),
-  ec("div",{className:"theme-switch"},
+  ec("div",{ref,className:"theme-switch"},
    ["light","dark"].map(mode=>ec("button",{key:mode,type:"button","data-theme":mode,
      "aria-pressed":dark===(mode==="dark"),onClick:()=>select(mode)},
      ecIcon(mode==="light"?"sun":"moon",19),mode==="light"?"Светлая":"Тёмная"))))
@@ -1968,7 +2075,7 @@ function EcTheme(){
 function Wb({obscured=false}){
  if(_s||!Hl.length||obscured)return null;
  return ec("header",{className:"topbar subbar"},
-   ec("button",{className:"back-button",type:"button","data-action":"back"},ecIcon("back",22),"Назад"))
+   ec("button",{className:"back-button",onPointerDown:liftGlass,type:"button","data-action":"back"},ecIcon("back",22),"Назад"))
 }
 function EcLanes(){
  return ec("svg",{viewBox:"0 0 430 170",preserveAspectRatio:"none",className:"lanes",fill:"none","aria-hidden":true},
@@ -2117,7 +2224,7 @@ function PosterViewer({src,title,crop,eager}) {
     ec("button",{type:"button",className:"poster-full",onClick:()=>viewer.current.showModal(),"aria-label":"Увеличить афишу"},
       ec("img",{src,alt:title,style:coverStyle(crop),loading:eager?"eager":"lazy"})),
     ec("dialog",{className:"poster-viewer",ref:viewer,"aria-label":"Афиша",onClick:()=>viewer.current.close()},
-      ec("img",{src,alt:title}),ec("button",{type:"button","aria-label":"Закрыть"},ecIcon("close"))));
+      ec("img",{src,alt:title}),ec("button",{type:"button",onPointerDown:liftGlass,"aria-label":"Закрыть"},ecIcon("close"))));
 }
 
 function registered(profile) {
@@ -2276,7 +2383,9 @@ function SmallRace({event:t,application}){
   )
 }
 function ViewSwitch({small,onChange}){
- return ec("div",{className:"display-switch","data-list":small,role:"group","aria-label":"Вид календаря"},
+ const ref=ot.useRef(null);
+ useGlassPress(ref);
+ return ec("div",{ref,className:"display-switch","data-list":small,role:"group","aria-label":"Вид календаря"},
   ec("button",{type:"button","aria-pressed":!small,onClick:()=>onChange(false)},ecIcon("photos",16),"Афиши"),
   ec("button",{type:"button","aria-pressed":small,onClick:()=>onChange(true)},ecIcon("schedule",16),"Список"))
 }
@@ -2372,8 +2481,8 @@ function Yv({id:t,label:e,value:n,options:l,open:a,onToggle:i,onClose:u,onChange
   ec("header",{className:"calendar-header",ref:header},
    ec("h1",{tabIndex:-1},"Старты"),
    ec("div",{className:"calendar-tools"},
-    ec("button",{className:"glass-control search-trigger",type:"button","data-action":"search","aria-label":"Поиск мероприятий","aria-haspopup":"dialog"},ecIcon("search",24)),
-    ec("button",{type:"button",className:"glass-control filter-toggle","aria-label":count?"Фильтры и сортировка, активно "+count:"Фильтры и сортировка",
+    ec("button",{className:"glass-control search-trigger",onPointerDown:liftGlass,type:"button","data-action":"search","aria-label":"Поиск мероприятий","aria-haspopup":"dialog"},ecIcon("search",24)),
+    ec("button",{type:"button",className:"glass-control filter-toggle",onPointerDown:liftGlass,"aria-label":count?"Фильтры и сортировка, активно "+count:"Фильтры и сортировка",
      "aria-expanded":expanded,"aria-controls":"calendar-filters",onClick:()=>showFilters(!expanded)},ecIcon("filter",20),count>0&&ec("span",{className:"filter-count"},count)))),
   !expanded&&ec(EcRail,{options:["",...ms.filter(k=>k===sport||et.calendar.some(ev=>ev.sport===k))],selected:sport,change}),
   !expanded&&!!(city||sort!=="date")&&ec("div",{className:"current-filters"},
@@ -2390,7 +2499,7 @@ function Yv({id:t,label:e,value:n,options:l,open:a,onToggle:i,onClose:u,onChange
   ec("section",{className:"catalog",id:"results","aria-label":"Каталог соревнований","aria-live":"polite"},
    ec(G3,{events:items,sort,onReset:reset})))
 }
-function Q3(){let[t,e]=(0,ot.useState)(Uv),[n,l]=(0,ot.useState)(hs),a=(0,ot.useRef)(null),i=(0,ot.useRef)(null),u=(0,ot.useRef)(null),c=(0,ot.useRef)(null);(0,ot.useLayoutEffect)(()=>{let f=window.visualViewport,s=a.current,v=()=>{s.style.setProperty("--search-height",f.height+"px"),s.style.setProperty("--search-top",f.offsetTop+"px")};f&&(v(),f.addEventListener("resize",v),f.addEventListener("scroll",v));let b=Hv;if(Hv=void 0,b&&!matchMedia("(prefers-reduced-motion: reduce)").matches){let g=i.current.getBoundingClientRect(),S=Math.max(0,Math.min(b.left-g.left,g.width-b.width)),_=g.width-S-b.width,h=b.top+(b.height-g.height)/2-g.top;i.current.animate([{clipPath:`inset(0 ${_}px 0 ${S}px round 999px)`,transform:`translateY(${h}px)`},{clipPath:"inset(-5px round 999px)",transform:"none"}],{duration:280,easing:"cubic-bezier(.22,.85,.25,1)"})}return()=>{f?.removeEventListener("resize",v),f?.removeEventListener("scroll",v)}},[]);let r=f=>{Uv=f,e(f),c.current.scrollTop=0},o=Qb(t,n),m=!!(n.city||n.sport);return(0,d.jsxs)("section",{className:"search-panel",role:"dialog","aria-modal":"true",ref:a,"aria-labelledby":"search-title",onKeyDown:f=>{if(f.key==="Escape"&&(f.preventDefault(),Xv()),f.key==="Enter"&&f.target===u.current&&(f.preventDefault(),f.target.blur()),f.key==="Tab"){let s=Array.from(c.current.querySelectorAll("button")).at(-1)??c.current;f.shiftKey&&f.target===u.current&&(f.preventDefault(),s.focus()),!f.shiftKey&&f.target===s&&(f.preventDefault(),u.current.focus())}},children:[(0,d.jsxs)("div",{className:"search-toolbar",role:"search",children:[(0,d.jsx)("h1",{className:"visually-hidden",id:"search-title",tabIndex:-1,children:"\u041F\u043E\u0438\u0441\u043A \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0439"}),(0,d.jsxs)("div",{className:"glass-input",ref:i,children:[(0,d.jsx)(yn,{name:"search"}),(0,d.jsx)("input",{ref:u,id:"search",type:"search","aria-label":"\u041F\u043E\u0438\u0441\u043A \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0439",placeholder:"\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0433\u043E\u0440\u043E\u0434, \u0441\u043F\u043E\u0440\u0442",enterKeyHint:"search",autoComplete:"off",value:t,onChange:f=>r(f.currentTarget.value)}),t&&(0,d.jsx)("button",{className:"search-clear",type:"button","aria-label":"\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441",onPointerDown:f=>f.preventDefault(),onClick:()=>{r(""),u.current.focus()},children:(0,d.jsx)(yn,{name:"close",size:16})})]}),(0,d.jsx)("button",{className:"glass-control search-close",type:"button","data-action":"back","aria-label":"\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u0438\u0441\u043A",children:(0,d.jsx)(yn,{name:"close",size:22})})]}),(0,d.jsxs)("div",{className:"search-results",ref:c,role:"region","aria-label":"\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043F\u043E\u0438\u0441\u043A\u0430",tabIndex:0,children:[(0,d.jsxs)("p",{className:"search-summary","aria-live":"polite",children:[ec("strong",null,t.trim()?"Результаты":"Мероприятия",ec("span",{className:"counter"},o.length)),m&&(0,d.jsx)("span",{children:[n.city,n.sport].filter(Boolean).join(" \xB7 ")})]}),o.length?(0,d.jsx)("ul",{className:"search-list",children:o.map(f=>ec("li",{key:f.id},ec(EcSearchRow,{event:f})))}):(0,d.jsx)(Yc,{glyph:"search",title:"\u041C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B",description:"\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0433\u043E\u0440\u043E\u0434 \u0438\u043B\u0438 \u0432\u0438\u0434 \u0441\u043F\u043E\u0440\u0442\u0430.",children:m&&(0,d.jsx)(ti,{variant:"secondary",type:"button",onClick:()=>{hs={...n,city:"",sport:""},l(hs)},children:"\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0444\u0438\u043B\u044C\u0442\u0440\u044B"})})]})]})}function Kb({event:t}){
+function Q3(){let[t,e]=(0,ot.useState)(Uv),[n,l]=(0,ot.useState)(hs),a=(0,ot.useRef)(null),i=(0,ot.useRef)(null),u=(0,ot.useRef)(null),c=(0,ot.useRef)(null);(0,ot.useLayoutEffect)(()=>{let f=window.visualViewport,s=a.current,v=()=>{s.style.setProperty("--search-height",f.height+"px"),s.style.setProperty("--search-top",f.offsetTop+"px")};f&&(v(),f.addEventListener("resize",v),f.addEventListener("scroll",v));let b=Hv;if(Hv=void 0,b&&!matchMedia("(prefers-reduced-motion: reduce)").matches){let g=i.current.getBoundingClientRect(),S=Math.max(0,Math.min(b.left-g.left,g.width-b.width)),_=g.width-S-b.width,h=b.top+(b.height-g.height)/2-g.top;i.current.animate([{clipPath:`inset(0 ${_}px 0 ${S}px round 999px)`,transform:`translateY(${h}px)`},{clipPath:"inset(-5px round 999px)",transform:"none"}],{duration:310,easing:"cubic-bezier(.2,.8,.2,1)"})}return()=>{f?.removeEventListener("resize",v),f?.removeEventListener("scroll",v)}},[]);let r=f=>{Uv=f,e(f),c.current.scrollTop=0},o=Qb(t,n),m=!!(n.city||n.sport);return(0,d.jsxs)("section",{className:"search-panel",role:"dialog","aria-modal":"true",ref:a,"aria-labelledby":"search-title",onKeyDown:f=>{if(f.key==="Escape"&&(f.preventDefault(),Xv()),f.key==="Enter"&&f.target===u.current&&(f.preventDefault(),f.target.blur()),f.key==="Tab"){let s=Array.from(c.current.querySelectorAll("button")).at(-1)??c.current;f.shiftKey&&f.target===u.current&&(f.preventDefault(),s.focus()),!f.shiftKey&&f.target===s&&(f.preventDefault(),u.current.focus())}},children:[(0,d.jsxs)("div",{className:"search-toolbar",role:"search",children:[(0,d.jsx)("h1",{className:"visually-hidden",id:"search-title",tabIndex:-1,children:"\u041F\u043E\u0438\u0441\u043A \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0439"}),(0,d.jsxs)("div",{className:"glass-input",ref:i,children:[(0,d.jsx)(yn,{name:"search"}),(0,d.jsx)("input",{ref:u,id:"search",type:"search","aria-label":"\u041F\u043E\u0438\u0441\u043A \u043C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u0439",placeholder:"\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0433\u043E\u0440\u043E\u0434, \u0441\u043F\u043E\u0440\u0442",enterKeyHint:"search",autoComplete:"off",value:t,onChange:f=>r(f.currentTarget.value)}),t&&(0,d.jsx)("button",{className:"search-clear",type:"button","aria-label":"\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u0437\u0430\u043F\u0440\u043E\u0441",onPointerDown:f=>f.preventDefault(),onClick:()=>{r(""),u.current.focus()},children:(0,d.jsx)(yn,{name:"close",size:16})})]}),(0,d.jsx)("button",{className:"glass-control search-close",onPointerDown:liftGlass,type:"button","data-action":"back","aria-label":"\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u043F\u043E\u0438\u0441\u043A",children:(0,d.jsx)(yn,{name:"close",size:22})})]}),(0,d.jsxs)("div",{className:"search-results",ref:c,role:"region","aria-label":"\u0420\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442\u044B \u043F\u043E\u0438\u0441\u043A\u0430",tabIndex:0,children:[(0,d.jsxs)("p",{className:"search-summary","aria-live":"polite",children:[ec("strong",null,t.trim()?"Результаты":"Мероприятия",ec("span",{className:"counter"},o.length)),m&&(0,d.jsx)("span",{children:[n.city,n.sport].filter(Boolean).join(" \xB7 ")})]}),o.length?(0,d.jsx)("ul",{className:"search-list",children:o.map(f=>ec("li",{key:f.id},ec(EcSearchRow,{event:f})))}):(0,d.jsx)(Yc,{glyph:"search",title:"\u041C\u0435\u0440\u043E\u043F\u0440\u0438\u044F\u0442\u0438\u044F \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B",description:"\u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0435 \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435, \u0433\u043E\u0440\u043E\u0434 \u0438\u043B\u0438 \u0432\u0438\u0434 \u0441\u043F\u043E\u0440\u0442\u0430.",children:m&&(0,d.jsx)(ti,{variant:"secondary",type:"button",onClick:()=>{hs={...n,city:"",sport:""},l(hs)},children:"\u0421\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0444\u0438\u043B\u044C\u0442\u0440\u044B"})})]})]})}function Kb({event:t}){
  if(!t)return ec(Yc,{glyph:"calendar",title:"Соревнование не найдено",description:"Выберите другой старт в календаре."},
    ec(ze,{action:"home",id:"calendar"},"В календарь"));
  const app=et.applications.find(a=>a.eventId===t.id);
