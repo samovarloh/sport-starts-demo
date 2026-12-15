@@ -4,13 +4,18 @@ import { createServer } from 'node:http';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { AppError, applyAction, createState, demoActors, settleDemoPayments, viewFor } from './domain.mjs';
+import { AppError, applyAction, createState, demoActors, settleDemoPayments, venueUri, viewFor } from './domain.mjs';
 
 const port = Number(process.env.PORT ?? 3000);
 const host = '127.0.0.1';
 const dbPath = resolve(process.env.ECHAMPS_DB ?? fileURLToPath(new URL('./data/demo.sqlite', import.meta.url)));
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-const servedHtml = html.replace('</head>', '<meta name="echamps-storage" content="sqlite">\n</head>');
+const suggestKey=process.env.YANDEX_SUGGEST_KEY;
+const geocoderKey=process.env.YANDEX_GEOCODER_KEY;
+const mapOptions=[suggestKey&&'suggest',geocoderKey&&'point'].filter(Boolean).join(' ');
+const servedHtml = html.replace('</head>', `<meta name="echamps-storage" content="sqlite">
+<meta name="echamps-yandex" content="${mapOptions}">
+</head>`);
 mkdirSync(dirname(dbPath), { recursive: true, mode: 0o700 });
 const db = new DatabaseSync(dbPath);
 db.exec(`
@@ -108,6 +113,39 @@ function respond(res, status, content, mime = 'application/json; charset=utf-8')
   res.end(mime.startsWith('application/json') ? JSON.stringify(content) : content);
 }
 
+// Only the fixed Yandex endpoints below can receive a configured key.
+// Do not persist the Geocoder response or send the secret to the browser.
+async function places(input) {
+  let endpoint,params;
+  if (input.uri && geocoderKey && venueUri(input.uri)) {
+    endpoint='https://geocode-maps.yandex.ru/v1';
+    params={apikey:geocoderKey,uri:input.uri,format:'json',lang:'ru_RU',results:1};
+  } else if (suggestKey && typeof input.text==='string' && input.text.trim().length>=3 && input.text.length<=300) {
+    endpoint='https://suggest-maps.yandex.ru/v1/suggest';
+    params={apikey:suggestKey,text:input.text,print_address:1,lang:'ru',results:5,attrs:'uri'};
+  } else {
+    throw new AppError('Проверьте адрес и настройки карт.');
+  }
+  try {
+    const response=await fetch(endpoint+'?'+new URLSearchParams(params),{
+      signal:AbortSignal.timeout(4500),redirect:'error'
+    });
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(params.text){
+      return {results:(data.results||[]).slice(0,5).map(({address,uri})=>({
+        address:{formatted_address:address?.formatted_address},uri:venueUri(uri)
+      }))};
+    }
+    const position=data.response?.GeoObjectCollection?.featureMember?.[0]?.GeoObject?.Point?.pos;
+    const [lon,lat]=position.trim().split(/\s+/).map(Number);
+    if(!(Math.abs(lon)<=180 && Math.abs(lat)<=90))throw Error();
+    return {lon,lat};
+  } catch {
+    throw new AppError('Яндекс Карты временно недоступны.',502);
+  }
+}
+
 const server = createServer(async (req, res) => {
   try {
     const actualPort = server.address().port;
@@ -130,6 +168,10 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/api/state') {
       const actor = actorFor(req);
       return respond(res, 200, transaction(state => viewFor(state, actor, true)));
+    }
+    if (req.method === 'POST' && pathname === '/api/places' && mapOptions) {
+      actorFor(req);
+      return respond(res, 200, await places(await bodyOf(req)));
     }
     if (req.method === 'POST' && pathname === '/api/action') {
       const actor = actorFor(req);

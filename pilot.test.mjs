@@ -45,3 +45,39 @@ assert.equal(viewFor(state,user,true).incoming.length,0);
 assert.equal(viewFor(state,org,true).incoming.length,2);
 assert.equal(state.events.filter(x=>x.id===id).length,1);
 console.log('Проверки регистрации, часовых поясов, доступа и оплаты пройдены');
+
+// Age boundary, an unrestricted junior category and a free entry after a paid one.
+{
+ const db=createState(true,now);
+ const run=(action,input,actor=org,at=now)=>applyAction(db,actor,action,input,{demo:true,now:at});
+ const draft={...data,capacity:0,documents:'',openDate:'',openTime:'',review:false,
+   categories:[{name:'18+',minAge:18,minWeight:50,sex:'Ж',rank:'КМС',price:650},
+               {name:'Юниоры',maxAge:17,price:0}]};
+ const eventId=run('event',draft);
+ run('publish',{id:eventId});
+ for(const categories of [[{name:'Один'},{name:' один '}],[{name:'Два',minAge:15,maxAge:12}],[{name:'Три',price:1.5}]]){
+   assert.throws(()=>run('event',{...draft,id:eventId,categories}),e=>e.categoryIndex!=null);
+ }
+ const adult={...person,eventId,category:'18+',birthDate:'2012-01-08',quotedFee:650};
+ assert.throws(()=>run('register',{...adult,quotedFee:900}));
+ assert.throws(()=>run('register',{...adult,category:'Юниоры',quotedFee:0}));
+ const paid=run('register',adult);
+ const ward={eventId,category:'Юниоры',birthDate:'2012-01-09',fullName:'Тест Юниор',
+   email:person.email,phone:person.phone,forWard:'yes',quotedFee:0};
+ assert.throws(()=>run('register',ward,user));
+ const free=run('register',ward);
+ assert.equal(run('register',ward),free);
+ const view=viewFor(db,org,true);
+ assert.equal(view.applications[1].total,0);
+ assert.equal(view.applications[1].status,'confirmed');
+ assert.equal(view.profile.fullName,adult.fullName);
+ assert.equal(view.applications[0].payUntil,Date.parse('2030-01-06T20:00Z'));
+ assert.throws(()=>run('demo-pay',{id:paid},org,view.applications[0].payUntil));
+ run('register',{...ward,eventId:'park-run',forWard:'no',fullName:adult.fullName,birthDate:adult.birthDate,category:'',quotedFee:1200});
+ assert.equal(viewFor(db,org,true).profile.rank,'КМС');
+ assert.equal(viewFor(db,org,true).profile.weight,55);
+ assert.equal(viewFor(db,org,true).profile.sex,'Ж');
+ assert.throws(()=>run('event',{...draft,startDate:'2030-01-05',deadline:'2030-01-01',deadlineTime:'09:00'}));
+ assert.throws(()=>run('event',{...draft,startTime:'',endDate:draft.startDate,endTime:'15:00',deadline:draft.startDate,deadlineTime:'16:00'}));
+}
+console.log('Проверки возрастных границ, категорий, профиля и сроков пройдены');

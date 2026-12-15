@@ -371,7 +371,9 @@ const localDay=(now,offset=3)=>new Date(now+offset*3600000).toISOString().slice(
 const stamp=(date,time,offset=3)=>Date.parse(date+"T"+time+":00Z")-offset*3600000;
 function windowOf(ev){
  const at=(d,t)=>stamp(d,t,ev.offset);
- const start=ev.startTime?at(ev.startDate,ev.startTime):at(ev.startDate,"00:00")+86400000;
+ // Without a stated start time, never take applications after the finish on the same day.
+ const cutoff=ev.endTime&&ev.startDate===ev.endDate?at(ev.startDate,ev.endTime):at(ev.startDate,"00:00")+86400000;
+ const start=ev.startTime?at(ev.startDate,ev.startTime):cutoff;
  const close=ev.deadlineTime?at(ev.deadline,ev.deadlineTime):at(ev.deadline,"00:00")+86400000;
  return {open:ev.openDate?at(ev.openDate,ev.openTime||"00:00"):-Infinity,close:Math.min(start,close),start};
 }
@@ -390,7 +392,12 @@ function schedule(data,place,now,old){
  if(deadline===startDate&&startTime&&deadlineTime&&deadlineTime>startTime)throw new _t("Регистрация должна закрыться не позже старта.");
  const extra={endDate,endTime,openDate,openTime,deadlineTime};
  const w=windowOf({...data,...extra,...place});
+ const finish=endTime?stamp(endDate,endTime,place.offset):Infinity;
+ if(deadlineTime&&stamp(deadline,deadlineTime,place.offset)>finish)
+   throw new _t("Приём заявок не может закончиться после соревнования.");
  if(w.open>=w.close)throw new _t("Регистрация должна открываться раньше закрытия.");
+ if(w.close<=now&&!(old?.status==="published"&&windowOf(old).close===w.close))
+   throw new _t("Срок регистрации уже истёк в городе соревнования.");
  if(w.start<=now&&(!old||windowOf(old).start!==w.start))throw new _t("Время старта уже прошло в городе соревнования.");
  return extra
 }
@@ -399,20 +406,33 @@ function categoryList(raw){
  try{rows=typeof raw==="string"?JSON.parse(raw):raw??[]}catch{}
  if(!Array.isArray(rows)||rows.length>500)throw new _t("Проверьте список категорий (до 500).");
  const names=new Set();
- return rows.map(row=>{
-  const name=rl(row?.name,"Категория",70),key=name.toLowerCase();
-  if(names.has(key))throw new _t("Названия категорий должны отличаться.");
-  names.add(key);
-  const out={name,rank:rl(row.rank||"","Разряд",30,true),sex:row.sex||""};
-  if(!["","М","Ж"].includes(out.sex))throw new _t("Проверьте пол в категории.");
-  for(const [k,max] of Object.entries({minAge:120,maxAge:120,minWeight:500,maxWeight:500,price:1000000})){
-    if(row[k]==null||row[k]==="")continue;
-    const n=Number(row[k]);
-    if(!Number.isFinite(n)||n<0||n>max||(!k.endsWith("Weight")&&!Number.isInteger(n)))throw new _t("Проверьте ограничения и взнос в категории «"+name+"».");
-    out[k]=n;
-  }
-  if(out.minAge>out.maxAge||out.minWeight>out.maxWeight)throw new _t("Проверьте границы категории «"+name+"».");
-  return out
+ return rows.map((row,index)=>{
+   function fail(field,message){
+     const error=new _t("Категория "+(index+1)+". "+message);
+     error.categoryIndex=index;
+     error.categoryField=field;
+     throw error
+   }
+   const name=typeof row?.name==="string"?row.name.trim():"";
+   if(!name||name.length>70)fail("name","Укажите название до 70 символов.");
+   const key=name.toLocaleLowerCase("ru").replace(/\s+/g," ");
+   if(names.has(key))fail("name","Такое название уже есть. Укажите другое.");
+   names.add(key);
+   const rank=row.rank??"";
+   if(typeof rank!=="string"||rank.trim().length>30)fail("rank","Укажите разряд до 30 символов.");
+   const out={name,rank:rank.trim(),sex:row.sex||""};
+   if(!["","М","Ж"].includes(out.sex))fail("sex","Проверьте пол.");
+   for(const [k,max] of Object.entries({minAge:120,maxAge:120,minWeight:500,maxWeight:500,price:1000000})){
+     if(row[k]==null||row[k]==="")continue;
+     const n=Number(row[k]),weight=k.endsWith("Weight");
+     const label=weight?"Вес":k==="price"?"Взнос":"Возраст";
+     if(!["string","number"].includes(typeof row[k])||!Number.isFinite(n)||n<0||n>max||(!weight&&!Number.isInteger(n)))
+       fail(k,label+" — "+(weight?"число":"целое число")+" от 0 до "+max+".");
+     out[k]=n
+   }
+   if(out.minAge>out.maxAge)fail("maxAge","Верхняя граница возраста меньше нижней.");
+   if(out.minWeight>out.maxWeight)fail("maxWeight","Верхняя граница веса меньше нижней.");
+   return out
  })
 }
 function ageCategories(ev,birthDate){
@@ -426,7 +446,14 @@ function eligible(ev,p){
    (!c.sex||c.sex===p.sex)&&(!c.rank||p.rank===c.rank)&&
    (!needsWeight(c)||(+p.weight>0&&+p.weight>=(c.minWeight??0)&&+p.weight<=(c.maxWeight??500))))
 }
+function paymentState(a,now=Date.now()){
+ if(a.status!=="awaiting")return a.status;
+ if(a.payUntil!=null&&now>=a.payUntil)return "expired";
+ if(a.payFrom!=null&&now<a.payFrom)return "paused";
+ return a.status
+}
 function admission(a){
+ if(paymentState(a)==="expired")return "Не допущен";
  return a.admitted?"Допущен":a.status!=="confirmed"?"До оплаты":a.review?"На проверке":"Допущен"
 }
 function enroll(t,e,l,i,u){
@@ -462,6 +489,9 @@ function enroll(t,e,l,i,u){
  return id
 }
 
+function venueUri(value){
+ return typeof value==="string"&&value.length<=2048&&/^ymapsbm1:\/\/[a-z]+\?[^\s<>"\\]+$/i.test(value)?value:""
+}
 function zv(data, now, original) {
   const poster = data.poster ?? original?.poster ?? "";
   if (typeof poster !== "string" || poster.length > 360000 || (poster && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(poster)))
@@ -483,11 +513,11 @@ function zv(data, now, original) {
   if(!Number.isInteger(capacity)||capacity<0||capacity>100000)throw new _t("Лимит мест от 1 до 100 000 или пустое поле.");
   const documents=rl(data.documents||"","Документы",300,true);
   return {
-    ...schedule(data,place,now,original),...place,sportId:ms.indexOf(data.sport)+1,capacity,documents,
+    ...schedule({...data,startTime},place,now,original),...place,sportId:ms.indexOf(data.sport)+1,capacity,documents,
     review:!!documents||data.review==="yes"||data.review===true,categories:categoryList(data.categories),
     title: rl(data.title, "Название соревнования", 110),
     sport: data.sport, city: rl(data.city, "Город", 80),
-    venue: rl(data.venue, "Место проведения", 180),
+    venue: rl(data.venue, "Место проведения", 180),venueUri:venueUri(data.venueUri),
     startDate: data.startDate, startTime, deadline: data.deadline, poster,
     crop: Math.min(100, Math.max(0, Number(data.crop ?? original?.crop ?? 50) || 0)),
     price: data.price, description: rl(data.description, "Описание", 5000)
@@ -499,12 +529,22 @@ function Hc(event, now = Date.now()) {
 }
 function zb(t,e){for(let n of t.applications)n.status==="checking"&&n.paymentReadyAt<=e&&(n.status="confirmed",delete n.paymentReadyAt)}
 function Ob(t,e){return t.organizations.filter(n=>n.ownerId===e)}
-function Rv(t,e,n){let l=t.users.find(s=>s.id===e);if(!l)throw new _t("\u0412\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435.",401);let a=Ob(t,e),i=new Set(a.map(s=>s.id)),u=new Map(t.organizations.map(s=>[s.id,s.name])),c=({organizationId:s,...v})=>({...v,remaining:v.capacity?Math.max(0,v.capacity-t.applications.filter(x=>x.eventId===v.id).length):null,organizationName:u.get(s),isMine:i.has(s)}),r=t.events.filter(s=>i.has(s.organizationId)),o=new Set(r.map(s=>s.id)),m=t.applications.filter(s=>s.userId===e);
+function Rv(t,e,n){
+ const counts=new Map();
+ for(const a of t.applications)counts.set(a.eventId,(counts.get(a.eventId)||0)+1);
+ let l=t.users.find(s=>s.id===e);if(!l)throw new _t("\u0412\u043E\u0439\u0434\u0438\u0442\u0435 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0435.",401);let a=Ob(t,e),i=new Set(a.map(s=>s.id)),u=new Map(t.organizations.map(s=>[s.id,s.name])),c=({organizationId:s,...v})=>({...v,remaining:v.capacity?Math.max(0,v.capacity-(counts.get(v.id)||0)):null,organizationName:u.get(s),isMine:i.has(s)}),r=t.events.filter(s=>i.has(s.organizationId)),o=new Set(r.map(s=>s.id)),m=t.applications.filter(s=>s.userId===e);
 // Event details follow the current calendar. Payment values belong to the application.
 const byEventId = new Map(t.events.map(event => [event.id, event]));
+const windows=new Map();
 function f({userId, paymentReadyAt, ...application}) {
   const event = byEventId.get(application.eventId);
   if (!event) return application;
+  if(application.status==="awaiting"){
+    if(!windows.has(event.id))windows.set(event.id,windowOf(event));
+    const {open,close}=windows.get(event.id);
+    application.payFrom=Number.isFinite(open)?open:null;
+    application.payUntil=close
+  }
   return {...application, eventTitle: event.title, city: event.city, venue: event.venue,
     startDate: event.startDate, startTime: event.startTime,offset:event.offset,endDate:event.endDate,endTime:event.endTime};
 }
@@ -540,7 +580,7 @@ function Mb(t,e,n,l,{demo:a=!1,now:i=Date.now()}={}){let u=t.users.find(c=>c.id=
     const row=t.applications.find(x=>x.id===l.id&&x.userId===e);
     if(!row?.documents||row.admitted)throw new _t("Документы не запрошены.");
     const link=rl(l.link,"Ссылка",500);
-    if(!/^https:\/\/[^\s]+$/i.test(link))throw new _t("Нужна ссылка HTTPS.");
+    if(!validWebLink(link,true))throw new _t("Укажите полную ссылку с https:// без логина и пароля.");
     row.link=link;return row.id
   }
   case"demo-insurance":case"demo-pay":{if(n==="demo-insurance")throw new _t("Страхование отключено.");if(!a)throw new _t("\u0422\u0435\u0441\u0442\u043E\u0432\u0430\u044F \u043E\u043F\u043B\u0430\u0442\u0430 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430 \u0432 \u0434\u0435\u043C\u043E\u0440\u0435\u0436\u0438\u043C\u0435.",403);let c=t.applications.find(o=>o.id===l.id&&o.userId===e);if(!c)throw new _t("\u0417\u0430\u044F\u0432\u043A\u0430 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u0430.",404);if(c.status!=="awaiting")return c.id;let r=t.events.find(o=>o.id===c.eventId);if(!r||!Hc(r,i))throw new _t("\u0421\u0440\u043E\u043A \u043E\u043F\u043B\u0430\u0442\u044B \u044D\u0442\u043E\u0439 \u0437\u0430\u044F\u0432\u043A\u0438 \u0438\u0441\u0442\u0451\u043A.",409);c.status="checking";c.paymentReadyAt=i+1400;return c.id}default:throw new _t("\u0414\u0435\u0439\u0441\u0442\u0432\u0438\u0435 \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E.",404)}}
@@ -550,8 +590,15 @@ function ecDemoId(){
  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
  return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?"-":"")+b.toString(16).padStart(2,"0")).join("");
 }
+function validWebLink(value,httpsOnly=false){
+ if(typeof value!=="string"||!/^https?:\/\/[^\s<>"\\]+$/i.test(value))return false;
+ try{
+   const url=new URL(value);
+   return !!url.hostname&&!url.username&&!url.password&&(!httpsOnly||url.protocol==="https:")
+ }catch{return false}
+}
 function registered(profile) {
   return Boolean(profile?.fullName && profile.phone && profile.email && profile.birthDate);
 }
 
-export { wb as createState, ei as demoActors, _t as AppError, Mb as applyAction, zb as settleDemoPayments, Rv as viewFor };
+export { wb as createState, ei as demoActors, _t as AppError, Mb as applyAction, zb as settleDemoPayments, Rv as viewFor, venueUri };
