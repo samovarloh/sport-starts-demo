@@ -415,11 +415,16 @@ function categoryList(raw){
   return out
  })
 }
+function ageCategories(ev,birthDate){
+ if(!Mv(birthDate)||birthDate>ev.startDate)return [];
+ const age=Number(ev.startDate.slice(0,4))-Number(birthDate.slice(0,4))-(ev.startDate.slice(5)<birthDate.slice(5)?1:0);
+ return (ev.categories||[]).filter(c=>age>=(c.minAge??0)&&age<=(c.maxAge??120))
+}
+const needsWeight=c=>c.minWeight!=null||c.maxWeight!=null;
 function eligible(ev,p){
- const age=Number(ev.startDate.slice(0,4))-Number(p.birthDate?.slice(0,4))-(ev.startDate.slice(5)<p.birthDate?.slice(5)?1:0);
- return (ev.categories||[]).filter(c=>Mv(p.birthDate)&&age>=0&&(!c.sex||c.sex===p.sex)&&
-   (!c.rank||p.rank===c.rank)&&age>=(c.minAge??0)&&age<=(c.maxAge??120)&&
-   ((c.minWeight==null&&c.maxWeight==null)||(+p.weight>0&&+p.weight>=(c.minWeight??0)&&+p.weight<=(c.maxWeight??500))))
+ return ageCategories(ev,p.birthDate).filter(c=>
+   (!c.sex||c.sex===p.sex)&&(!c.rank||p.rank===c.rank)&&
+   (!needsWeight(c)||(+p.weight>0&&+p.weight>=(c.minWeight??0)&&+p.weight<=(c.maxWeight??500))))
 }
 function admission(a){
  return a.admitted?"Допущен":a.status!=="confirmed"?"До оплаты":a.review?"На проверке":"Допущен"
@@ -447,7 +452,13 @@ function enroll(t,e,l,i,u){
  t.applications.push({id,userId:e,ward,eventId:ev.id,eventTitle:ev.title,city:ev.city,startDate:ev.startDate,
    participant:p,category:category?.name||"",review:ev.review,documents:ev.documents,fee,total:fee,insuranceFee:0,
    invoice:{id,lines:[{title:category?.name||"Участие",amount:fee}]},status:fee?"awaiting":"confirmed"});
- if(!ward)Object.assign(u,p);
+ if(!ward){
+   // A race that did not ask for a sport-specific field must not clear the profile.
+   for(const [key,value] of Object.entries(p)){
+     if(["sex","rank","weight"].includes(key)&&!Object.hasOwn(l,key))continue;
+     u[key]=value
+   }
+ }
  return id
 }
 
