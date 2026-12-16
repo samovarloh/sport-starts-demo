@@ -140,7 +140,23 @@ async function check(){
     await field('startDate').fill('1206'+year);
     await field('deadline').fill('1306'+year);
     const editor=find('.description-body');
-    await editor.fill('Мобильная проверка');
+    await editor.tap();
+    const checkMarks=async expected=>{
+      const active=await find('.text-tools button[aria-pressed=true]').allTextContents();
+      assert.deepEqual(active,expected)
+    };
+    for(const style of ['Жирный','Курсив']){
+      await button(style).tap();await checkMarks([style]);
+      await button(style).tap();await checkMarks([])
+    }
+    await button('Жирный').tap();
+    await button('Курсив').tap();
+    await page.keyboard.insertText('Раз');
+    await button('Жирный').tap();await checkMarks(['Курсив']);
+    await button('Курсив').tap();await checkMarks([]);
+    await page.keyboard.insertText('Два');
+    assert.equal(await field('description').inputValue(),'<b><i>Раз</i></b>Два');
+    await editor.fill(''); await editor.fill('Мобильная проверка');
     await editor.evaluate(el=>window.getSelection().selectAllChildren(el));
     await button('Жирный').tap();
     await button('Курсив').tap();
@@ -148,6 +164,10 @@ async function check(){
     await find('.link-dialog input[type=url]').fill('https://example.org/rules');
     await button('Вставить ссылку').tap();
     assert.equal(await editor.innerText(),'Мобильная проверка');
+    assert.equal(await button('Ссылка').getAttribute('aria-pressed'),'false');
+    await page.keyboard.insertText(' после');
+    assert.equal(await editor.locator('a').innerText(),'Мобильная проверка');
+    assert.equal(await editor.innerText(),'Мобильная проверка после');
     assert.match(await field('description').inputValue(),/<b><i>Мобильная проверка<\/i><\/b>/);
     await button('Сохранить черновик').click();
     await find('input[name=deadline][aria-invalid=true]').waitFor();

@@ -2779,7 +2779,11 @@ function Description({initial=""}){
  }
  function status(){
    const range=selection();
-   if(!range)return;
+   if(dialog.current?.open)return;
+   if(!range||document.activeElement!==box.current){
+     mark(old=>old.bold||old.italic||old.link?{}:old);
+     return
+   }
    savedRange.current=range.cloneRange();
    const bold=document.queryCommandState("bold"),italic=document.queryCommandState("italic"),link=!!anchor(range.startContainer);
    mark(old=>old.bold===bold&&old.italic===italic&&old.link===link?old:{bold,italic,link})
@@ -2791,6 +2795,8 @@ function Description({initial=""}){
  },[]);
  function restore(range=selection()||savedRange.current){
    const root=box.current;
+   // Replacing a live selection also resets pending bold/italic for the next keystroke.
+   if(document.activeElement===root&&range&&range===selection())return range;
    root.focus({preventScroll:true});
    const s=window.getSelection();
    if(!range||!root.contains(range.commonAncestorContainer)){
@@ -2817,11 +2823,26 @@ function Description({initial=""}){
    restore();
    command(name)
  }
+ function placeLinkCaret(e){
+   const link=anchor(e.target);
+   if(!link)return;
+   e.preventDefault();
+   const current=selection();
+   if(current&&(!current.collapsed||link.contains(current.startContainer)))return;
+   // Mobile WebKit can leave the caret just outside a newly inserted link.
+   const hit=document.caretRangeFromPoint?.(e.clientX,e.clientY);
+   if(hit&&link.contains(hit.startContainer))restore(hit);
+   else{
+     const range=document.createRange();
+     range.selectNodeContents(link);
+     restore(range)
+   }
+   status()
+ }
  function openLink(){
    const range=restore().cloneRange();
    const link=anchor(range.startContainer);
    const existing=link?.contains(range.endContainer)?link:null;
-   if(existing)range.selectNodeContents(existing);
    savedRange.current=range;
    mode(existing?"edit":range.collapsed?"new":"selection");
    linkUrl.current.value=existing?.getAttribute("href")||"";
@@ -2835,6 +2856,14 @@ function Description({initial=""}){
    dialog.current.close();
    restore(range)
  }
+ function editLink(){
+   const range=savedRange.current;
+   if(linkMode==="edit"){
+     const link=anchor(range.startContainer);
+     if(link)range.selectNodeContents(link)
+   }
+   closeLink()
+ }
  function applyLink(){
    let url=linkUrl.current.value.trim();
    if(!/^[a-z][a-z0-9+.-]*:/i.test(url)&&/^[^\s/]+\.[^\s/]+/.test(url))url="https://"+url;
@@ -2843,12 +2872,21 @@ function Description({initial=""}){
      linkUrl.current.focus();return
    }
    const label=linkTitle.current.value.trim()||url;
-   closeLink();
+   editLink();
    if(linkMode==="new"){
      const a=document.createElement("a");
      a.href=url;a.textContent=label;
      command("insertHTML",a.outerHTML)
-   }else command("createLink",url)
+   }else command("createLink",url);
+   // Continue after the link instead of overwriting the selected title on input.
+   const range=selection();
+   if(range){
+     const link=anchor(range.endContainer);
+     if(link)range.setEndAfter(link);
+     range.collapse(false);
+     restore(range);
+     status()
+   }
  }
  function tool(name,title,fn){
    return ec("button",{type:"button",className:"tool-"+name,"aria-pressed":!!flags[name],
@@ -2863,7 +2901,7 @@ function Description({initial=""}){
      ec("div",{id,ref:box,role:"textbox",contentEditable:true,className:"description-body rich",
        "aria-multiline":true,"aria-labelledby":id+"-title","aria-required":true,
        "aria-invalid":!!error,"aria-describedby":error?id+"-error":undefined,
-       "data-empty":stored?undefined:"","data-placeholder":"Расскажите о соревновании",onInput:sync,
+       "data-empty":stored?undefined:"","data-placeholder":"Расскажите о соревновании",onInput:sync,onBlur:status,onFocus:status,onClick:placeLinkCaret,
        onKeyDown:e=>{
          if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openLink()}
        },
@@ -2879,7 +2917,7 @@ function Description({initial=""}){
        ec("label",{hidden:linkMode!=="new"},"Текст ссылки",ec("input",{ref:linkTitle,placeholder:"Например, Положение",maxLength:500})),
        linkError&&ec("p",{className:"field-error",role:"alert"},linkError),
        ec(ti,{type:"button",size:"large",stretched:true,onClick:applyLink},linkMode==="edit"?"Сохранить ссылку":"Вставить ссылку"),
-       linkMode==="edit"&&ec("button",{type:"button",className:"link-action",onClick:()=>{closeLink();command("unlink")}},"Убрать ссылку"),
+       linkMode==="edit"&&ec("button",{type:"button",className:"link-action",onClick:()=>{editLink();command("unlink")}},"Убрать ссылку"),
        ec(ti,{type:"button",size:"large",variant:"secondary",stretched:true,onClick:closeLink},"Отмена"))))
 }
 const limits={minAge:"Возраст от",maxAge:"Возраст до",minWeight:"Вес от, кг",maxWeight:"Вес до, кг",rank:"Разряд",price:"Взнос, ₽"};
