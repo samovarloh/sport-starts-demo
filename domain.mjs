@@ -492,13 +492,19 @@ function enroll(t,e,l,i,u){
 function venueUri(value){
  return typeof value==="string"&&value.length<=2048&&/^ymapsbm1:\/\/[a-z]+\?[^\s<>"\\]+$/i.test(value)?value:""
 }
+const sportKey=s=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("ru").replaceAll("ё","е");
+function normalizeSport(value){
+ const sport=rl(value,"Вид спорта",80).replace(/\s+/g," ");
+ const key=sportKey(sport);
+ return ms.find(s=>sportKey(s)===key)??sport
+}
 function zv(data, now, original) {
   const poster = data.poster ?? original?.poster ?? "";
   if (typeof poster !== "string" || poster.length > 360000 || (poster && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(poster)))
     throw new _t("Выберите корректное изображение.");
   const place=resolveCity(data,original), today=localDay(now,place.offset);
   const published = original?.status === "published";
-  if (!ms.includes(data.sport)) throw new _t("Выберите вид спорта.");
+  const sport=normalizeSport(data.sport);
   if (!Mv(data.startDate) || (data.startDate < today && !(published && data.startDate === original.startDate)))
     throw new _t("Укажите дату старта начиная с сегодняшнего дня.");
   const startTime = data.startTime ?? original?.startTime ?? "";
@@ -513,10 +519,10 @@ function zv(data, now, original) {
   if(!Number.isInteger(capacity)||capacity<0||capacity>100000)throw new _t("Лимит мест от 1 до 100 000 или пустое поле.");
   const documents=rl(data.documents||"","Документы",300,true);
   return {
-    ...schedule({...data,startTime},place,now,original),...place,sportId:ms.indexOf(data.sport)+1,capacity,documents,
+    ...schedule({...data,startTime},place,now,original),...place,sportId:ms.indexOf(sport)+1||null,capacity,documents,
     review:!!documents||data.review==="yes"||data.review===true,categories:categoryList(data.categories),
     title: rl(data.title, "Название соревнования", 110),
-    sport: data.sport, city: rl(data.city, "Город", 80),
+    sport, city: rl(data.city, "Город", 80),
     venue: rl(data.venue, "Место проведения", 180),venueUri:venueUri(data.venueUri),
     startDate: data.startDate, startTime, deadline: data.deadline, poster,
     crop: Math.min(100, Math.max(0, Number(data.crop ?? original?.crop ?? 50) || 0)),

@@ -81,3 +81,19 @@ console.log('Проверки регистрации, часовых поясо�
  assert.throws(()=>run('event',{...draft,startTime:'',endDate:draft.startDate,endTime:'15:00',deadline:draft.startDate,deadlineTime:'16:00'}));
 }
 console.log('Проверки возрастных границ, категорий, профиля и сроков пройдены');
+
+// A typed sport belongs to the event. Only built-in sports have a reference ID.
+{
+ const db=createState(true,now);
+ const run=(action,input)=>applyAction(db,org,action,input,{demo:true,now});
+ for(const sport of ['   ','а'.repeat(81),null,42])assert.throws(()=>run('event',{...data,sport}));
+ const id=run('event',{...data,sport:'  лёгкая   АТЛЕТИКА '});
+ const event=()=>db.events.find(e=>e.id===id);
+ assert.equal(event().sport,'Лёгкая атлетика');
+ assert.ok(event().sportId>0);
+ run('event',{...data,id,sport:'  Снежный   футгольф  '});
+ assert.equal(event().sportId,null);
+ assert.ok(!viewFor(db,user,true).calendar.some(item=>item.id===id));
+ run('publish',{id});
+ assert.equal(viewFor(db,user,true).calendar.find(item=>item.id===id).sport,'Снежный футгольф');
+}

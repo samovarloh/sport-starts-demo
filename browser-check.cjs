@@ -33,6 +33,25 @@ async function check(){
     await action('actor','demo:organizer');
     await find('[data-action=manage]').waitFor();
     await action('home','calendar');
+    const chips=find('.sport-chip');
+    const order=()=>chips.evaluateAll(all=>all.map(el=>[el.textContent,el.offsetLeft]));
+    await page.evaluate(()=>document.fonts.ready);
+    const original=await order();
+    for(const sport of ['Бег','Теннис','Все']){
+      await chips.filter({hasText:sport}).tap();
+      assert.deepEqual(await order(),original)
+    }
+    await find('.filter-toggle').tap();
+    const combo=name=>page.getByRole('combobox',{name,exact:true});
+    for(const name of ['Регион','Город']){
+      await combo(name).tap();
+      await combo(name).fill('мос');
+      assert.equal(await find('.filter-picker-options input').count(),0);
+      await page.getByRole('option',{name:'Москва',exact:true}).tap();
+      assert.equal(await combo(name).inputValue(),'Москва')
+    }
+    await find('.reset-filter').click();
+    await find('.filter-done').click();
     await action('event','park-run');
     await action('register');
     await field('fullName').fill('Личная заявка');
@@ -64,22 +83,38 @@ async function check(){
     await action('event-form');
     await field('title').fill('Контрольный старт');
     await trigger('sport').tap();
-    const search=find('.chooser input[type=search]');
+    const search=trigger('sport'),icon=search.locator('..').locator('svg');
+    assert.equal(await find('.filter-option').last().innerText(),'Другой спорт');
+    assert.equal(await icon.evaluate(el=>getComputedStyle(el).transform),'none');
     await search.fill('ЛЕГКАЯ');
-    assert.equal(await find('.filter-option').count(),1);
-    await trigger('sport').locator('svg').evaluate(async el=>{
-      await Promise.all(el.getAnimations().map(anim=>anim.finished))
-    });
-    assert.equal(await trigger('sport').locator('svg').evaluate(el=>getComputedStyle(el).transform),'none');
+    await page.getByRole('option',{name:'Лёгкая атлетика',exact:true}).tap();
+    assert.equal(await field('sport').inputValue(),'Лёгкая атлетика');
     await trigger('region').tap();
     assert.equal(await trigger('region').getAttribute('aria-expanded'),'true');
+    await trigger('region').press('Escape');
+    await search.fill('Футгольф');
+    await search.press('Enter');
+    await search.tap();
+    assert.equal(await search.inputValue(),'Футгольф');
+    await button('Очистить поиск · Вид спорта').tap();
+    assert.equal(await search.getAttribute('aria-expanded'),'true');
+    await search.fill('Другой запрос');
     await search.press('Escape');
-    await choose('sport',/^Бег$/);
+    assert.equal(await field('sport').inputValue(),'Футгольф');
     await field('venue').fill('Стадион');
     const year=new Date().getFullYear()+2;
     await field('startDate').fill('1206'+year);
     await field('deadline').fill('1306'+year);
-    await find('textarea[name=description]').fill('Мобильная проверка');
+    const editor=find('.description-body');
+    await editor.fill('Мобильная проверка');
+    await editor.evaluate(el=>window.getSelection().selectAllChildren(el));
+    await button('Жирный').tap();
+    await button('Курсив').tap();
+    await button('Ссылка').tap();
+    await find('.link-dialog input[type=url]').fill('https://example.org/rules');
+    await button('Вставить ссылку').tap();
+    assert.equal(await editor.innerText(),'Мобильная проверка');
+    assert.match(await field('description').inputValue(),/<b><i>Мобильная проверка<\/i><\/b>/);
     await button('Сохранить черновик').click();
     await find('input[name=deadline][aria-invalid=true]').waitFor();
     await field('deadline').fill('1106'+year);
@@ -102,8 +137,15 @@ async function check(){
     await find('[data-category-field=minWeight]').fill('50');
     await button('Сохранить черновик').click();
     await screen('manage-event');
+    await action('event-form');
+    assert.equal(await editor.locator('a').innerText(),'Мобильная проверка');
+    assert.ok(await button('Сохранить черновик').isDisabled());
+    await action('back');
     await action('publish');
     await action('event');
+    const link=find('.content-section .rich a');
+    assert.equal(await link.getAttribute('href'),'https://example.org/rules');
+    assert.deepEqual(await link.evaluate(el=>[getComputedStyle(el).fontWeight,getComputedStyle(el).fontStyle]),['700','italic']);
     await action('register');
     await choose('forWard',/^Подопечного$/);
     await field('fullName').fill('Тест Юниор');
@@ -116,8 +158,15 @@ async function check(){
     await screen('application');
     assert.equal(await find('[data-action=pay]').count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await action('home','calendar');
+    await find('.filter-toggle').tap();
+    await combo('Вид спорта').fill('футго');
+    await combo('Вид спорта').press('Enter');
+    await find('.filter-done').tap();
+    assert.equal(await find('.catalog [data-action=event]').count(),1);
+    assert.ok(await find('.catalog').getByText('Контрольный старт',{exact:true}).isVisible());
     assert.deepEqual(errors,[]);
-    console.log(engine+' · Выбор, даты, категории и заявка проверены');
+    console.log(engine+' · Фильтры, описание, свой спорт, даты, категории и заявка проверены');
   }finally{await browser.close()}
 }
 check().catch(err=>{console.error(err);process.exitCode=1});
