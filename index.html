@@ -1141,6 +1141,30 @@ html:not([data-screen=welcome]) #app .app-theme{padding-top:var(--inset-top)}
  position:fixed;z-index:25;transform:translateX(-50%);bottom:calc(14px + var(--inset-bottom));
  width:min(354px,calc(86% - var(--edge-left) - var(--edge-right)));
 }
+#app .mobile-tabs.with-create{
+ --create-size:66px;display:grid;align-items:center;
+ grid-template-columns:minmax(0,1fr) var(--create-size);gap:10px;
+ width:min(calc(364px + var(--create-size)),calc(100% - var(--edge-left) - var(--edge-right) - 2 * var(--side)))
+}
+#app .dock-create{
+ display:grid;place-items:center;width:var(--create-size);height:var(--create-size);
+ color:white;padding:0;border:0;border-radius:50%;touch-action:manipulation;
+ background:radial-gradient(ellipse 52% 21% at 33% 0%,#ffffff73,transparent),
+   linear-gradient(155deg,#ff6547 0%,#e74328 51%,#c82f19 100%);
+ box-shadow:inset 0 1px 1.5px #ffffffbf,inset 0 0 0 1px #ffffff36,inset 0 -2px 4px #a8231366,
+   0 2px 5px #36150c2a,0 6px 16px #62221726;
+ -webkit-tap-highlight-color:transparent
+}
+#app .dock-create:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#app .dock-create:is([data-lift],:active){filter:brightness(.93);transform:scale(.94)}
+@media(prefers-reduced-motion:no-preference){
+ #app .dock-create{transition:transform .18s var(--glass-settle),filter .16s}
+}
+@media(max-height:740px){#app .mobile-tabs.with-create{--create-size:59px}}
+@media(max-width:350px){
+ #app .mobile-tabs.with-create{gap:7px}
+ #app .with-create :is(.nav-item,.lens-key){font-size:11px;white-space:nowrap}
+}
 #app .mobile-tabs:before{
  content:"";pointer-events:none;position:absolute;z-index:-1;
  width:min(var(--shell),calc(100vw - var(--edge-left) - var(--edge-right)));left:50%;transform:translateX(-50%);
@@ -1600,6 +1624,7 @@ html[data-screen=profile] #app [data-form=profile] .max-input-shell>label{
  @keyframes flow-reveal{from{opacity:.55;transform:translateY(3px)}}
 }
 #app .date-entry{display:flex;align-items:center;gap:4px;padding-inline:14px 5px}
+#app .max-field-input[data-time]{font-variant-numeric:tabular-nums}
 #app .date-entry input{
  flex:1;min-width:0;background:transparent;border:0;outline:0;font:400 16px/1.35 var(--copy);
  font-variant-numeric:tabular-nums;padding:0;min-height:48px
@@ -1647,7 +1672,8 @@ html:has(.event-date-dialog[open]){overflow:hidden}
 </style>
 <style>
 #app .pilot,#app .roster-row{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;overflow-wrap:anywhere}
-#app .pilot label{display:block;color:var(--ink);font:550 14px/1.35 var(--copy)}
+/* Keep the input component’s flex centering inside the field shell. */
+#app .pilot label:where(:not(.max-input-shell > label)){display:block;color:var(--ink);font:550 14px/1.35 var(--copy)}
 #app .pilot label>input:not([type=checkbox]),#app .pilot>input[type=search]{
  display:block;width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:13px;font:400 16px/1.3 var(--copy);color:var(--ink);background:var(--tint);min-height:46px}
 #app .pilot label>input:not([type=checkbox]){margin-top:6px}
@@ -2913,7 +2939,7 @@ function Categories({event,editor}){
 }
 function Dates({event={}}){
  const date=(name,label,optional=false)=>ec(Ue,{type:"date",name,label,value:event[name],optional});
- const time=(name,label,hint)=>ec(Ue,{name,label,value:event[name],optional:true,placeholder:"ЧЧ:ММ",inputMode:"numeric",onBlur:formatStartTime,hint});
+ const time=(name,label,hint)=>ec(Ue,{name,label,value:event[name],optional:true,"data-time":"",placeholder:"ЧЧ:ММ",inputMode:"numeric",onBlur:formatStartTime,hint});
  return ec("div",{className:"pilot"},
   date("startDate","Дата старта"),time("startTime","Время старта","Например, 09:30 или 0930."),
   date("endDate","Дата окончания",true),time("endTime","Время окончания","Без даты окончания старт длится один день."),
@@ -3471,7 +3497,9 @@ function V3(){
  useDockGlass(ref);
  useGlassPress(ref);
  const index=Bb.findIndex(([id])=>id===active);
- return ec("footer",{className:"mobile-tabs"},
+ // Creation opens a form. Keep it outside the three-tab selection and drag area.
+ const canCreate=et.organizations.length>0&&Bb.some(([id])=>id===ie.name);
+ return ec("footer",{className:canCreate?"mobile-tabs with-create":"mobile-tabs"},
    ec("nav",{ref,className:"dock","aria-label":"Основные разделы"},
      ec("svg",{width:0,height:0,"aria-hidden":true,style:{position:"absolute"}},
        ec("defs",null,ec("filter",{id:"tab-lens",x:"0%",y:"0%",width:"100%",height:"100%",colorInterpolationFilters:"sRGB"},
@@ -3484,7 +3512,9 @@ function V3(){
      ec("div",{className:"dock-view","aria-hidden":true},
        ec("div",{className:"press-lens"},
          ec("div",{className:"lens-keys"},Bb.map(([id,label,icon])=>
-           ec("span",{className:"lens-key",key:id},ecIcon(icon,23),ec("span",null,label))))))))
+           ec("span",{className:"lens-key",key:id},ecIcon(icon,23),ec("span",null,label))))))),
+   canCreate&&ec("button",{type:"button",className:"dock-create","data-action":"event-form",
+     "aria-label":"Создать соревнование",title:"Создать соревнование",onPointerDown:liftGlass},ecIcon("plus",34)))
 }
 
 function ze({action:t,id:e,children:n,variant:l="primary",stretched:a=!1,...i}){return(0,d.jsx)(ti,{type:"button",size:"large",variant:l,stretched:a,"data-action":t,"data-id":e,...i,children:n})}function Ca({title:t,description:e,children:n}){return(0,d.jsxs)("header",{className:"page-heading",children:[(0,d.jsx)("h1",{tabIndex:-1,children:t}),e&&(0,d.jsx)("p",{children:e}),n]})}function qc({children:t,variant:e=""}){return(0,d.jsx)("span",{className:"badge "+e,children:t})}function ys({value:t}){return(0,d.jsx)(qc,{variant:t,children:Ab[t]})}

@@ -30,9 +30,43 @@ async function check(){
     await page.goto(url);
     await button('Открыть календарь').click();
     await action('home','profile');
+    const create=button('Создать соревнование');
+    assert.equal(await find('.dock-create').count(),0);
     await action('actor','demo:organizer');
     await find('[data-action=manage]').waitFor();
-    await action('home','calendar');
+    for(const tab of ['profile','applications','calendar']){
+      if(tab!=='profile')await action('home',tab);
+      await create.waitFor();
+      const bounds=await find('.mobile-tabs').evaluate(footer=>{
+        const bar=footer.querySelector('.dock').getBoundingClientRect();
+        const plus=footer.querySelector('.dock-create').getBoundingClientRect();
+        return plus.right<=innerWidth&&bar.left>=0&&plus.left>bar.right&&
+          Math.abs(plus.height-plus.width)<1&&Math.abs(bar.height-plus.height)<1&&
+          [...footer.querySelectorAll('.nav-item')].every(el=>el.scrollWidth<=el.clientWidth+1)
+      });
+      assert.ok(bounds,'Dock and creation button fit on '+tab);
+      await create.tap();
+      await screen('event-form');
+      assert.equal(await find('.dock-create').count(),0);
+      if(tab==='calendar'){
+        const times=find('input[data-time]');
+        const centered=()=>find('input[data-time],input[data-date]').evaluateAll(inputs=>inputs.every(el=>{
+          const box=el.closest('.max-input-shell').getBoundingClientRect();
+          const field=el.getBoundingClientRect();
+          return Math.abs((field.top+field.bottom-box.top-box.bottom)/2)<0.5
+        }));
+        assert.equal(await times.count(),4);
+        assert.ok(await centered());
+        for(const t of await times.all()){
+          await t.fill('0930');await t.blur();
+          assert.equal(await t.inputValue(),'09:30')
+        }
+        assert.ok(await centered());
+        await action('back');
+        await button('Выйти без сохранения').click()
+      }else await action('back');
+      await screen(tab)
+    }
     const chips=find('.sport-chip');
     const order=()=>chips.evaluateAll(all=>all.map(el=>[el.textContent,el.offsetLeft]));
     await page.evaluate(()=>document.fonts.ready);
